@@ -1,9 +1,16 @@
-"use client"
-import WaitScreen from '@/_components/shared/WaitScreen/WaitScreen';
-import { useRouter } from 'next/navigation'
+import type { Metadata } from "next";
+import SplashRedirect from "@/_components/landing/SplashRedirect/SplashRedirect";
+import SiteJsonLd from "@/_components/shared/SiteJsonLd/SiteJsonLd";
 
-export default function Wait() {
-  const router = useRouter();
+export const metadata: Metadata = {
+  alternates: { canonical: "/inicio" },
+};
 
-  return <WaitScreen loop={false} onDone={() => router.replace("/inicio")} />;
+export default function SplashPage() {
+  return (
+    <>
+      <SiteJsonLd />
+      <SplashRedirect />
+    </>
+  );
 }

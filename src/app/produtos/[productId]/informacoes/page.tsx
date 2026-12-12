@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { productPageMetadata } from "@/_components/product/lib/productPageMetadata";
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import InformationView from '@/_components/product/InformationView/InformationView';
@@ -8,9 +8,7 @@ import { toSpecs } from '@/lib/productSpecs';
 
 export const instant = false;
 
-export const metadata: Metadata = {
-  title: 'Informações',
-};
+export const generateMetadata = productPageMetadata("Informações", "/informacoes");
 
 type PageProps = { params: Promise<{ productId: string }> };
 

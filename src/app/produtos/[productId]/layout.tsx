@@ -23,18 +23,28 @@ export async function generateMetadata({ params }: LayoutProps<"/produtos/[produ
 
   const title = `${doc.name} | Manual digital`;
   const description = (doc.description ?? `Manual digital de ${doc.name} (${doc.brand}): montagem passo a passo, ficha técnica, manual e vídeos.`).slice(0, 160);
+  const images = doc.images.slice(0, 1).map((url) => ({ url, alt: doc.name }));
   return {
     title: { default: title, template: `%s · ${title}` },
     description,
     alternates: {
+      canonical: doc.links.page,
       types: { "text/markdown": doc.links.markdown, "application/json": doc.links.json },
     },
     openGraph: {
       type: "website",
+      siteName: "Manual digital",
+      locale: "pt_BR",
       title,
       description,
       url: doc.links.page,
-      images: doc.images.slice(0, 1),
+      ...(images.length ? { images } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(images.length ? { images } : {}),
     },
   };
 }
