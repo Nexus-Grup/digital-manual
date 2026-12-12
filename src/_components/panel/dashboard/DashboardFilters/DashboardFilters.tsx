@@ -3,7 +3,14 @@
 import { useId } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import styles from '@/_components/panel/dashboard/shared/Dashboard.module.css';
-import type { FilterField } from './OverviewFilters';
+
+export type FilterField = {
+  /** Search param name (e.g. "periodo"). */
+  name: string;
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+};
 
 /**
  * Compact dashboard filters (rounded selects, label read only by screen readers).
