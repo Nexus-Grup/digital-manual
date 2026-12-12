@@ -9,8 +9,7 @@ import { toSpecs } from '@/lib/productSpecs';
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: 'Informações do produto | Manual digital',
-  description: 'Descrição, fotos e principais recursos da ferramenta.',
+  title: 'Informações',
 };
 
 type PageProps = { params: Promise<{ productId: string }> };

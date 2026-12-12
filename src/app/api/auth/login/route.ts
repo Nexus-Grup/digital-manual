@@ -33,7 +33,7 @@ export async function POST(req: Request) {
 
   if (!user || !valid || !user.isActive) return invalid();
 
-  await createSession(user.id, remember ?? false);
+  await createSession(user.id, remember ?? false, user.sessionVersion);
 
   return NextResponse.json({
     ok: true,

@@ -1,0 +1,11 @@
+/** Absolute origin of the site (no trailing slash), used for canonical links, sitemap, JSON-LD and agent APIs. */
+export function siteUrl() {
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+    "http://localhost:3000";
+  return raw.replace(/\/+$/, "");
+}
+
+export const absoluteUrl = (path: string) => `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;

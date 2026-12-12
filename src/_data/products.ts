@@ -46,35 +46,46 @@ function isRenderableImage(url: string | null | undefined): url is string {
 
 export type ProductCatalog = {
     products: ProductSummary[];
+    available: boolean;
 };
 
-/** Published products from the database only. Throws when the database is unreachable (the error is not cached). */
+/**
+ * Published products from the database only (never demo data). When the database is unreachable it returns
+ * { products: [], available: false } cached for seconds, so a short outage neither breaks the build nor sticks.
+ */
 export async function getProducts(): Promise<ProductCatalog> {
     "use cache";
-    cacheLife("minutes");
 
-    const rows = await prisma.product.findMany({
-        where: productVisibility,
-        orderBy: { name: "asc" },
-        select: {
-            id: true,
-            name: true,
-            model: true,
-            code: true,
-            imgUrl: true,
-            category: true,
-            brand: { select: { name: true } },
-            galleries: {
-                where: { isActive: true, mediaType: "IMAGE" },
-                orderBy: { id: "asc" },
-                take: 3,
-                select: {
-                    mediaUrl: true,
-                    images: { orderBy: { displayOrder: "asc" }, take: 1, select: { imageUrl: true } },
+    let rows;
+    try {
+        rows = await prisma.product.findMany({
+            where: productVisibility,
+            orderBy: { name: "asc" },
+            select: {
+                id: true,
+                name: true,
+                model: true,
+                code: true,
+                imgUrl: true,
+                category: true,
+                brand: { select: { name: true } },
+                galleries: {
+                    where: { isActive: true, mediaType: "IMAGE" },
+                    orderBy: { id: "asc" },
+                    take: 3,
+                    select: {
+                        mediaUrl: true,
+                        images: { orderBy: { displayOrder: "asc" }, take: 1, select: { imageUrl: true } },
+                    },
                 },
             },
-        },
-    });
+        });
+    } catch (error) {
+        console.error("getProducts failed:", error);
+        cacheLife("seconds");
+        return { products: [], available: false };
+    }
+    cacheLife("minutes");
 
     const products = rows.map((row): ProductSummary => {
         const candidates = [
@@ -92,7 +103,7 @@ export async function getProducts(): Promise<ProductCatalog> {
             imgUrl: candidates.find(isRenderableImage) ?? null,
         };
     });
-    return { products };
+    return { products, available: true };
 }
 
 type Filter = {

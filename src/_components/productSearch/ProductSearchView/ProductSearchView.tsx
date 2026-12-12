@@ -56,6 +56,7 @@ export default async function ProductSearchView({ searchParams }: { searchParams
     const { query, category, subcategory } = parseProductSearch(await searchParams);
 
     const catalog = await getProducts();
+    if (!catalog.available) throw new Error("Catálogo de produtos indisponível no momento.");
     const categoryLabels = CATEGORY_LABELS;
     const subcategoryLabels = SUBCATEGORY_LABELS;
 

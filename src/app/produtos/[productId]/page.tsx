@@ -9,8 +9,7 @@ import { getAssembly } from '@/_data/getAssembly';
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: 'Início | Manual digital',
-  description: 'Conheça a ferramenta: destaques, ficha técnica, montagem ilustrada, manual e vídeos em um só lugar.',
+  title: 'Início',
 };
 
 type PageProps = { params: Promise<{ productId: string }> };
