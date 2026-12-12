@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { productPageMetadata } from "@/_components/product/lib/productPageMetadata";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -13,9 +13,7 @@ interface PageProps {
   params: Promise<{ productId: string }>;
 }
 
-export const metadata: Metadata = {
-  title: "Manual",
-};
+export const generateMetadata = productPageMetadata("Manual", "/manual");
 
 export default function ManualPage({ params }: PageProps) {
   return (

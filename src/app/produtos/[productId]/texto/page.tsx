@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { productPageMetadata } from "@/_components/product/lib/productPageMetadata";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import LuccaLoader from "@/_components/shared/LuccaLoader/LuccaLoader";
@@ -8,10 +8,9 @@ import styles from "./page.module.css";
 
 export const instant = false;
 
-export const metadata: Metadata = {
-  title: "Versão em texto",
+export const generateMetadata = productPageMetadata("Versão em texto", "/texto", {
   description: "Todas as informações do produto em uma página de texto simples, pensada para leitores de tela.",
-};
+});
 
 type PageProps = { params: Promise<{ productId: string }> };
 
