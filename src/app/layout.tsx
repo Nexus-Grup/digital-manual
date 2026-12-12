@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "@/_styles/globals.css";
 import { SkipLink } from "@/_components/shared/SkipLink/SkipLink";
+import { siteUrl } from "@/lib/siteUrl";
 
 const displayFont = localFont({
   src: [{ path: "../_assets/fonts/GreycliffCF-Bold.woff2", weight: "100 900", style: "normal" }],
@@ -33,9 +34,13 @@ const bodyFont = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: "Manual digital",
   description:
     "Manuais digitais interativos, acessíveis e sustentáveis: montagem em 3D, Libras, leitura em voz alta e acesso pelo QR Code da embalagem.",
+  applicationName: "Manual digital",
+  openGraph: { type: "website", siteName: "Manual digital", locale: "pt_BR" },
+  alternates: { types: { "text/plain": "/llms.txt" } },
 };
 
 const CONTRAST_SCRIPT = `(function(){try{

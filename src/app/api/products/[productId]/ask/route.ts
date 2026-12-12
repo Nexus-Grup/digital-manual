@@ -1,18 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getPublicProduct } from '@/_data/publicProduct';
 import { getAssembly } from '@/_data/getAssembly';
-import { answerQuestion, suggestions } from '@/lib/assistant/answer';
-import { getManualChunks } from '@/lib/assistant/manualChunks';
+import { askProduct, MAX_QUESTION } from '@/_data/publicCatalog';
+import { suggestions } from '@/lib/assistant/answer';
 import { clientIp, isRateLimited, tooManyRequests } from '@/lib/rateLimit';
 
 type Ctx = { params: Promise<{ productId: string }> };
-
-const MAX_QUESTION = 300;
-
-function manualPdf(product: NonNullable<Awaited<ReturnType<typeof getPublicProduct>>>) {
-  const m = product.manuals.find((x) => x.documentType === 'USER_MANUAL') ?? product.manuals[0];
-  return m?.fileUrl ?? null;
-}
 
 // GET: starter questions for this product
 export async function GET(_req: Request, { params }: Ctx) {
@@ -37,11 +30,7 @@ export async function POST(req: Request, { params }: Ctx) {
   }
 
   const { productId } = await params;
-  const [product, assembly] = await Promise.all([getPublicProduct(productId), getAssembly(productId)]);
-  if (!product) return NextResponse.json({ error: 'Produto não encontrado.' }, { status: 404 });
-
-  const pdfUrl = manualPdf(product);
-  const manual = pdfUrl ? await getManualChunks(pdfUrl) : [];
-
-  return NextResponse.json(answerQuestion(question, product, assembly, manual, pdfUrl));
+  const answer = await askProduct(productId, question);
+  if (!answer) return NextResponse.json({ error: 'Produto não encontrado.' }, { status: 404 });
+  return NextResponse.json(answer);
 }

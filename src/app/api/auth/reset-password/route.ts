@@ -55,6 +55,7 @@ export async function POST(req: Request) {
       data: {
         passwordHash: await bcrypt.hash(password, 12),
         mustChangePassword: false,
+        sessionVersion: { increment: 1 },
       },
     }),
     prisma.passwordResetCode.deleteMany({ where: { userId: user.id } }),

@@ -14,8 +14,7 @@ interface PageProps {
 }
 
 export const metadata: Metadata = {
-  title: "Manual do produto | Manual digital",
-  description: "Manual digital acessível, com busca, sumário e ajuste do tamanho do texto.",
+  title: "Manual",
 };
 
 export default function ManualPage({ params }: PageProps) {

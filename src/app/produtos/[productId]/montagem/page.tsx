@@ -11,8 +11,7 @@ interface PageProps {
 }
 export const instant = false;
 export const metadata: Metadata = {
-  title: "Instruções de montagem | Manual digital",
-  description: "Passo a passo ilustrado para montar a ferramenta.",
+  title: "Montagem",
 };
 
 export default function MountingPage({ params }: PageProps) {

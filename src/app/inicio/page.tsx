@@ -9,12 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default async function LandingPage() {
-    const products = await getProducts().then(
-        (catalog) => catalog.products,
-        (error) => {
-            console.error("Landing catalog unavailable:", error);
-            return [];
-        },
-    );
+    const { products } = await getProducts();
     return <LandingPageView products={products} />;
 }

@@ -8,12 +8,46 @@ import { getVideos } from "@/_data/getVideos";
 import { getAudios } from "@/_data/getAudios";
 import { getProductSections } from "@/_data/productSections";
 import ReadAloud from "@/_components/shared/ReadAloud/ReadAloud";
+import TextVersionLink from "@/_components/product/TextVersionLink/TextVersionLink";
+import ProductJsonLd from "@/_components/product/ProductJsonLd/ProductJsonLd";
+import { getProductDocument } from "@/_data/publicCatalog";
 import styles from "./layout.module.css";
 
-export const metadata: Metadata = {
-  title: "Manual Digital",
-  description: "Manual digital do produto: montagem passo a passo, manual com busca, informações e vídeos.",
-};
+const FALLBACK_DESCRIPTION = "Manual digital do produto: montagem passo a passo, manual com busca, informações e vídeos.";
+
+/** Product name in every page title (search results and the title screen readers announce) plus machine-readable alternates. */
+export async function generateMetadata({ params }: LayoutProps<"/produtos/[productId]">): Promise<Metadata> {
+  const { productId } = await params;
+  const doc = await getProductDocument(productId).catch(() => null);
+  if (!doc) return { title: { default: "Manual digital", template: "%s | Manual digital" }, description: FALLBACK_DESCRIPTION };
+
+  const title = `${doc.name} | Manual digital`;
+  const description = (doc.description ?? `Manual digital de ${doc.name} (${doc.brand}): montagem passo a passo, ficha técnica, manual e vídeos.`).slice(0, 160);
+  return {
+    title: { default: title, template: `%s · ${title}` },
+    description,
+    alternates: {
+      types: { "text/markdown": doc.links.markdown, "application/json": doc.links.json },
+    },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url: doc.links.page,
+      images: doc.images.slice(0, 1),
+    },
+  };
+}
+
+async function AgentExtras({ params }: { params: Promise<{ productId: string }> }) {
+  const { productId } = await params;
+  return (
+    <>
+      <TextVersionLink productId={productId} />
+      <ProductJsonLd productId={productId} />
+    </>
+  );
+}
 
 export const instant = false;
 
@@ -59,6 +93,9 @@ export default function RootLayout({
 }: LayoutProps<"/produtos/[productId]">) {
   return (
     <main id="conteudo" className={`container-global ${styles.app}`}>
+      <Suspense fallback={null}>
+        <AgentExtras params={params} />
+      </Suspense>
       <VideosProvider>
         <Suspense fallback={<ProductHeaderFallback />}>
           <ProductHeaderLoader params={params} />

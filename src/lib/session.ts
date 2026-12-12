@@ -11,10 +11,13 @@ function getKey() {
   return new TextEncoder().encode(secret);
 }
 
-export async function createSession(userId: number, remember: boolean) {
+export type SessionData = { userId: number; version: number; remember: boolean };
+
+/** `version` must match User.sessionVersion: bumping that column signs out every older session. */
+export async function createSession(userId: number, remember: boolean, version: number) {
   const maxAge = remember ? 30 * DAY : DAY;
 
-  const token = await new SignJWT({})
+  const token = await new SignJWT({ sv: version, rem: remember })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(String(userId))
     .setIssuedAt()
@@ -31,8 +34,8 @@ export async function createSession(userId: number, remember: boolean) {
   });
 }
 
-/** Returns the session user's id, or null if missing/invalid/expired. */
-export async function readSession(): Promise<number | null> {
+/** Returns the session data, or null if missing/invalid/expired. Tokens issued before versioning count as version 0. */
+export async function readSession(): Promise<SessionData | null> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
 
@@ -40,8 +43,13 @@ export async function readSession(): Promise<number | null> {
 
   try {
     const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
-    const id = Number(payload.sub);
-    return Number.isInteger(id) ? id : null;
+    const userId = Number(payload.sub);
+    if (!Number.isInteger(userId)) return null;
+    return {
+      userId,
+      version: typeof payload.sv === "number" ? payload.sv : 0,
+      remember: payload.rem === true,
+    };
   } catch {
     return null;
   }

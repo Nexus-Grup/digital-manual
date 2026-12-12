@@ -3,6 +3,7 @@ import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { HttpError, handleError, readBody, requireUser } from '@/lib/companyAccess';
+import { createSession, readSession } from '@/lib/session';
 
 const passwordInput = z.object({
   currentPassword: z.string().min(1, 'Digite sua senha atual'),
@@ -28,13 +29,21 @@ export async function POST(req: Request) {
       throw new HttpError(400, 'A nova senha precisa ser diferente da atual');
     }
 
-    await prisma.$transaction([
+    const [updated] = await prisma.$transaction([
       prisma.user.update({
         where: { id: me.id },
-        data: { passwordHash: await bcrypt.hash(newPassword, 12), mustChangePassword: false },
+        data: {
+          passwordHash: await bcrypt.hash(newPassword, 12),
+          mustChangePassword: false,
+          sessionVersion: { increment: 1 },
+        },
+        select: { sessionVersion: true },
       }),
       prisma.passwordResetCode.deleteMany({ where: { userId: me.id } }),
     ]);
+
+    const session = await readSession();
+    await createSession(me.id, session?.remember ?? false, updated.sessionVersion);
 
     return NextResponse.json({ ok: true });
   } catch (e) {
