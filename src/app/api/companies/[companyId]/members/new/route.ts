@@ -20,7 +20,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ company
           userName: data.username,
           email: data.email,
           passwordHash,
-          mustChangePassword: true, // senha temporária
+          mustChangePassword: true,
         },
         select: { id: true },
       });
@@ -32,6 +32,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ company
 
     return NextResponse.json({ user }, { status: 201 });
   } catch (e) {
-    return handleError(e); // e-mail/username repetido cai no P2002 -> 409
+    return handleError(e);
   }
 }

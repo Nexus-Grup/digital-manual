@@ -1,14 +1,14 @@
 import type { Prisma, ProductCategory, ProductSubcategory } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { ALL_SUBCATEGORIES, CATEGORIES } from '@/_lib/productConstants';
+import { ALL_SUBCATEGORIES, CATEGORIES } from './productConstants';
 import type {
   BrandOption, ListSummary, ProductFull, ProductListItem, Progress, SpecDTO,
-} from '@/_lib/productTypes';
+} from './productTypes';
 import { COUNT_SELECT, computeProgress, stepsFromCounts } from '@/lib/productCompletion';
 
 type U = { id: number; systemRole: string };
 
-/** Carrega uma vez o que o usuário pode ver/editar (evita uma consulta por produto). */
+/** Loads once what the user can view/edit (avoids one query per product). */
 export async function loadAccess(user: U) {
   if (user.systemRole === 'ADMIN') {
     return {
@@ -43,7 +43,7 @@ export async function loadAccess(user: U) {
   };
 }
 
-/** Marcas em que o usuário pode CRIAR produto (select "Brand" da etapa 1). */
+/** Brands where the user can CREATE products ("Brand" select of step 1). */
 export async function editableBrands(user: U): Promise<BrandOption[]> {
   const access = await loadAccess(user);
   const rows = await prisma.brand.findMany({
@@ -54,7 +54,7 @@ export async function editableBrands(user: U): Promise<BrandOption[]> {
   return rows.map((b) => ({ id: b.id, name: b.name, companyId: b.companyId, companyName: b.company.name }));
 }
 
-/** Marcas que o usuário pode VER (filtro da lista). */
+/** Brands the user can VIEW (list filter). */
 export async function visibleBrands(user: U) {
   const access = await loadAccess(user);
   const brandScope = (access.scope as { brand?: Prisma.BrandWhereInput }).brand ?? { isActive: true };
@@ -157,7 +157,7 @@ export async function listProducts(user: U, f: ListFilters) {
   };
 }
 
-/** Progresso atual do produto (devolvido por todas as rotas de salvar etapa). */
+/** Current product progress (returned by every save-step route). */
 export async function getProgress(productId: number): Promise<Progress> {
   const p = await prisma.product.findUniqueOrThrow({
     where: { id: productId },

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import { ManagePlatformSidebar } from "@/_components/userPanelComponents/managen/ManagePlatformSidebar";
+import { ManagePlatformSidebar } from "@/_components/panel/platform/ManagePlatformSidebar/ManagePlatformSidebar";
 export const instant = false;
 
 const BASE = "/painel";
@@ -13,7 +13,6 @@ export default async function ManagePlatformLayout({
     
   const user = (await getCurrentUser())!;
 
-  // Logado, mas não admin -> volta para o painel do usuário
   if (user.systemRole !== "ADMIN") {
     redirect(BASE);
   }

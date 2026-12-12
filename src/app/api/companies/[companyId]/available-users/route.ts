@@ -13,7 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ companyI
     const users = await prisma.user.findMany({
       where: {
         isActive: true,
-        userCompanies: { none: { companyId } }, // só quem ainda não está na empresa
+        userCompanies: { none: { companyId } },
         OR: [
           { firstName: { contains: q, mode: 'insensitive' } },
           { lastName: { contains: q, mode: 'insensitive' } },

@@ -2,15 +2,15 @@ import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { canManageCompany } from "@/lib/companyAccess";
-import { CompanyForm } from "@/_components/userPanelComponents/companies/CompanyForm";
-import { CompanyUsers } from "@/_components/userPanelComponents/companies/CompanyUsers";
+import { CompanyForm } from "@/_components/panel/companies/CompanyForm/CompanyForm";
+import { CompanyUsers } from "@/_components/panel/companies/CompanyUsers/CompanyUsers";
 
 
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Editar empresa" };
 
-export const instant = false; // mesmo padrão do seu layout
+export const instant = false;
 
 export default async function EditCompanyPage({
   params,
@@ -23,10 +23,8 @@ export default async function EditCompanyPage({
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  // 1) Permissão primeiro (query leve). Não-owner vê 404.
   if (!(await canManageCompany(user, companyId))) notFound();
 
-  // 2) Só então os dados completos
   const company = await prisma.company.findUnique({
     where: { id: companyId },
     select: {

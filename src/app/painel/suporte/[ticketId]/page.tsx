@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { parseIdOrNull } from "@/lib/support/ids";
-import { AdminTicketView } from "@/_components/userPanelComponents/support/admin/AdminTicketView";
-import { UserTicketView } from "@/_components/userPanelComponents/support/user/UserTicketView";
+import { AdminTicketView } from "@/_components/panel/support/admin/AdminTicketView/AdminTicketView";
+import { UserTicketView } from "@/_components/panel/support/user/UserTicketView/UserTicketView";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Chamado de suporte" };
 
 export const instant = false;
-// /support/123: ADMIN abre qualquer chamado (com notas internas); usuário só os próprios.
+// ADMIN opens any ticket (with internal notes); users only their own.
 export default async function TicketPage({ params }: { params: Promise<{ ticketId: string }> }) {
   const user = await getCurrentUser();
   if (!user) return null;

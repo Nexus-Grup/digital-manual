@@ -1,12 +1,12 @@
 export const LOGO_BUCKET = "company-logos";
 
 /**
- * true se a URL é um logo enviado por NOSSA rota de upload (nosso bucket,
- * pasta companies/, nome uuid.ext). Use ao validar o logoUrl recebido do cliente:
- * impede salvar URLs de terceiros.
+ * True when the URL is a logo uploaded through OUR upload route (our bucket,
+ * companies/ folder, uuid.ext name). Use it to validate the logoUrl sent by the client:
+ * it blocks third-party URLs.
  *
- * Este arquivo NÃO importa o Supabase de propósito: pode ser usado em schemas
- * (zod) sem executar a criação do client durante o build.
+ * This file does NOT import Supabase on purpose: it can be used in zod schemas
+ * without creating the client during the build.
  */
 export function isCompanyLogoUrl(value: string) {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;

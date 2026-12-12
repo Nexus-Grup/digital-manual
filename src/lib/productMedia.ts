@@ -1,10 +1,8 @@
-// Arquivos de produto ficam num bucket PÚBLICO do Supabase: product-media
-// Caminho: products/{productId}/{uuid}[-nome].{ext}
 export const PRODUCT_BUCKET = 'product-media';
 
 const FILE_RE = /^(\d+)\/[0-9a-f-]{36}(-[a-z0-9._-]{1,60})?\.(png|jpg|webp|mp3|wav|ogg|pdf|glb)$/i;
 
-/** true se a URL é um arquivo enviado pela NOSSA rota de upload (nada de URL de terceiros). */
+/** True when the URL is a file uploaded through OUR upload route (no third-party URLs). */
 export function isProductMediaUrl(value: string, productId?: number) {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base) return false;

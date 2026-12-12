@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import styles from "@/_styles/cssProductPage/Manual.module.css";
+import styles from "@/_components/product/shared/Manual.module.css";
 import { getManual } from "@/_data/getManual";
-import ManualViewer from "@/_components/productComponents/ManualViewer";
-import { ExternalFileIcon } from "@/_components/productComponents/TabIcons";
-import MediaButtons from "@/_components/productComponents/MediaButtons";
+import ManualViewer from "@/_components/product/ManualViewer/ManualViewer";
+import { ExternalFileIcon } from "@/_components/product/TabIcons/TabIcons";
+import MediaButtons from "@/_components/product/MediaButtons/MediaButtons";
 import luccaBook from "@/_assets/image/lucca/lucca-book.png";
 
 interface PageProps {
@@ -29,7 +29,6 @@ export default function ManualPage({ params }: PageProps) {
 async function ManualContent({ params }: PageProps) {
   const { productId } = await params;
   const manual = await getManual(productId);
-  // sem texto digitalizado, o PDF precisa existir
   if (!manual || (manual.sections.length === 0 && !manual.pdfUrl)) notFound();
 
   const updated = new Date(manual.updatedAt).toLocaleDateString("pt-BR", { timeZone: "UTC" });
@@ -74,7 +73,6 @@ async function ManualContent({ params }: PageProps) {
         {manual.sections.length > 0 ? (
           <ManualViewer sections={manual.sections} pdfUrl={manual.pdfUrl} />
         ) : (
-          // manual ainda sem texto digitalizado: mostra o PDF direto na página
           <iframe
             src={`${manual.pdfUrl}#view=FitH`}
             title={`${manual.title} (PDF)`}

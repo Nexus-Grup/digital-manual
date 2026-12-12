@@ -1,9 +1,9 @@
 import { SUPPORT_BUCKET } from "./constants";
 
 /**
- * true se a URL é um anexo enviado por NOSSA rota /api/support/uploads
- * (nosso bucket, pasta support/, nome uuid.ext). Mesmo padrão do logoUrl.ts:
- * não importa o Supabase, então pode ser usado em schemas zod.
+ * True when the URL is an attachment uploaded through OUR /api/support/uploads route
+ * (our bucket, support/ folder, uuid.ext name). Same pattern as logoUrl.ts:
+ * it does not import Supabase, so it can be used in zod schemas.
  */
 export function isSupportAttachmentUrl(value: string) {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -3,14 +3,10 @@ import { getPublicProduct } from '@/_data/publicProduct';
 
 export type AssemblyStepItem = {
   id: number;
-  /** step number printed on the drawing (1, 2...) */
   label: string;
-  /** title as saved (may start with the step, e.g. "1 - ..." or the old "A - ...") */
   title: string;
-  /** title without the leading step number/letter, for the step cards */
   name: string;
   description: string | null;
-  /** null = placeholder until the real drawing is added */
   imageUrl: string | null;
   alt: string;
 };
@@ -33,13 +29,12 @@ const stripStepPrefix = (title: string, i: number) => {
 
 export async function getAssembly(productId: string): Promise<ProductAssembly | null> {
   'use cache';
-  cacheLife('minutes'); // use 'hours' in production
+  cacheLife('minutes');
 
   try {
     const p = await getPublicProduct(productId);
     if (!p) return null;
 
-    // um produto pode ter vários guias: mostra o de montagem (ou o primeiro que tiver passos)
     const withSteps = p.assemblies.filter((a) => a.steps.length > 0);
     const guide = withSteps.find((a) => a.type === 'ASSEMBLY_GUIDE') ?? withSteps[0];
     if (!guide) return null;

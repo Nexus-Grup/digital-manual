@@ -11,7 +11,6 @@ export function normalize(text: string): string {
     .trim();
 }
 
-// common Portuguese words that carry no meaning for search (already without accents)
 const STOPWORDS = new Set(
   (
     'a o as os um uma uns umas de da do das dos em na no nas nos por pela pelo pelas pelos para pra ' +
@@ -56,10 +55,6 @@ export function terms(text: string): string[] {
     .map(stem);
 }
 
-/**
- * Domain synonyms: each group is matched as one concept. The first word of a group is the
- * canonical term added to the query when any member appears.
- */
 const SYNONYM_GROUPS = [
   'tensao voltagem volt volts v',
   'bateria acumulador ah carga autonomia',

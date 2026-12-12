@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { editableBrands } from "@/lib/productQueries";
-import { ProductWizard } from "@/_components/userPanelComponents/products/ProductWizard";
-import styles from "@/_styles/cssUserPanelPage/products/Products.module.css";
+import { ProductWizard } from "@/_components/panel/products/ProductWizard/ProductWizard";
+import styles from "@/_components/panel/products/shared/Products.module.css";
 
 import type { Metadata } from "next";
 
@@ -14,7 +14,6 @@ export default async function NewProductPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar");
 
-  // só quem pode criar produto em alguma marca (OWNER, MANAGER, ADMIN ou EDITOR da marca)
   const brands = await editableBrands(user);
   if (brands.length === 0) redirect("/painel/produtos");
 

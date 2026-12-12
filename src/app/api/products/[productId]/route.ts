@@ -8,7 +8,7 @@ import type { ProductSubcategory } from '@prisma/client';
 
 type Ctx = { params: Promise<{ productId: string }> };
 
-// GET: produto completo (tela de edição e modal "Product Details")
+// GET: full product (edit screen and "Product Details" modal)
 export async function GET(_req: Request, { params }: Ctx) {
   try {
     const productId = parseId((await params).productId);
@@ -19,7 +19,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   }
 }
 
-// PATCH: etapa 1 (dados básicos). A marca não muda depois de criado.
+// PATCH: step 1 (basic data). The brand cannot change after creation.
 export async function PATCH(req: Request, { params }: Ctx) {
   try {
     const productId = parseId((await params).productId);
@@ -33,7 +33,6 @@ export async function PATCH(req: Request, { params }: Ctx) {
       where: { id: productId },
       data: {
         ...data,
-        // o schema entrega string | null; o Prisma exige o enum
         subcategory: data.subcategory as ProductSubcategory | null,
       },
     });

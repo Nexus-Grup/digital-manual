@@ -6,7 +6,7 @@ import { parseId, requireBrandManager } from '@/lib/brandAccess';
 type Ctx = { params: Promise<{ brandId: string }> };
 
 // GET /api/brands/[brandId]/available-users?q=...
-// Membros da empresa (OWNER ou MEMBER) que ainda não estão nesta marca.
+// Company members (OWNER or MEMBER) who are not in this brand yet.
 export async function GET(req: Request, { params }: Ctx) {
   try {
     const brandId = parseId((await params).brandId);
@@ -15,7 +15,6 @@ export async function GET(req: Request, { params }: Ctx) {
     const q = new URL(req.url).searchParams.get('q')?.trim() ?? '';
     if (q.length < 2) return NextResponse.json({ users: [] });
 
-    // "john smith": cada palavra precisa bater em algum campo
     const terms = q.split(/\s+/).filter(Boolean).slice(0, 4);
 
     const rows = await prisma.userCompany.findMany({

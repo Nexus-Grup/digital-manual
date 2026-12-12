@@ -28,7 +28,7 @@ export const resolveTicket = (ticketId: number) =>
     body: JSON.stringify({ status: "RESOLVED" }),
   });
 
-// Mesmo padrão do upload de logo: o arquivo sobe na hora e a URL volta para o formulário.
+// Same pattern as the logo upload: the file is uploaded right away and the URL goes back to the form.
 export async function uploadAttachment(file: File): Promise<Res<UploadedFile>> {
   try {
     const body = new FormData();

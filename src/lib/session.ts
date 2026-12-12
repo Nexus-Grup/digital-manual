@@ -27,17 +27,16 @@ export async function createSession(userId: number, remember: boolean) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    // Sem "Remember me": cookie de sessão (some ao fechar o navegador)
     ...(remember && { maxAge }),
   });
 }
 
-/** Retorna o id do usuário da sessão, ou null se ausente/inválida/expirada. */
+/** Returns the session user's id, or null if missing/invalid/expired. */
 export async function readSession(): Promise<number | null> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
 
-  const key = getKey(); // Garante que erro de .env ausente não seja mascarado
+  const key = getKey();
 
   try {
     const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });

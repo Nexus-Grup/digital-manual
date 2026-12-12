@@ -1,10 +1,9 @@
 import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth';
 import { getProfileData } from '@/lib/profileData';
-import { ProfileView } from '@/_components/userPanelComponents/profile/ProfileView';
-import styles from '@/_styles/cssUserPanelPage/Profile.module.css'
+import { ProfileView } from '@/_components/panel/profile/ProfileView/ProfileView';
+import styles from '@/_components/panel/profile/shared/Profile.module.css'
 
-// Mesmo padrão dos layouts do painel
 export const instant = false;
 
 import type { Metadata } from "next";

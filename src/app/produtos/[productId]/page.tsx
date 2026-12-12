@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import LuccaLoader from '@/_components/global/LuccaLoader';
-import ProductHome from '@/_components/productComponents/home/ProductHome';
+import LuccaLoader from '@/_components/shared/LuccaLoader/LuccaLoader';
+import ProductHome from '@/_components/product/ProductHome/ProductHome';
 import { getPublicProduct } from '@/_data/publicProduct';
 import { getAssembly } from '@/_data/getAssembly';
 

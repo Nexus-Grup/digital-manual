@@ -12,8 +12,8 @@ const relatedSelect = {
   company: { select: { name: true } },
 } as const;
 
-// Marcas que o usuário pode "ver": ativas e de empresas ativas das quais ele é membro.
-// Se for restringe por UserBrand/papel, ajusta este filtro em um lugar só.
+// Brands the user can "see": active ones, of active companies the user is a member of.
+// To restrict by UserBrand/role, change this one filter.
 const brandScope = (userId: number) => ({
   isActive: true,
   company: { isActive: true, userCompanies: { some: { userId } } },
@@ -63,7 +63,7 @@ export async function getTicketTargets(userId: number): Promise<TicketTargets> {
 
 export type TargetIds = { productId: number | null; brandId: number | null; companyId: number | null };
 
-// Confere se o alvo pertence ao usuário e preenche brandId/companyId a partir do produto/marca.
+// Checks the target belongs to the user and fills brandId/companyId from the product/brand.
 export async function resolveTicketTarget(
   userId: number,
   about: TicketAbout,
@@ -99,7 +99,7 @@ export async function resolveTicketTarget(
   return { productId: null, brandId: null, companyId: null };
 }
 
-// Só o dono do chamado enxerga; notas internas nunca saem daqui.
+// Only the ticket owner can see it; internal notes never leave this function.
 export async function getTicketDetail(userId: number, ticketId: number): Promise<TicketDetailView | null> {
   const t = await prisma.ticket.findFirst({
     where: { id: ticketId, createdById: userId },
@@ -145,7 +145,6 @@ export async function getTicketDetail(userId: number, ticketId: number): Promise
         createdAt: m.createdAt.toISOString(),
         fromSupport,
         isInternal: false,
-        // O usuário nunca vê o nome do admin que respondeu.
         authorName: fromSupport ? SUPPORT_TEAM_LABEL : `${m.author.firstName} ${m.author.lastName}`,
         attachments: m.attachments,
       };

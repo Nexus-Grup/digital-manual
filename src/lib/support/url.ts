@@ -1,4 +1,4 @@
-// Monta "/caminho?a=1&b=2" ignorando valores vazios. Passe undefined em overrides para remover.
+// Builds "/path?a=1&b=2" skipping empty values. Pass undefined in overrides to remove a key.
 export function withParams(
   path: string,
   current: Record<string, string | undefined>,

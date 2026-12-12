@@ -8,7 +8,7 @@ import { addBrandMemberInput } from '@/lib/brandSchema';
 type Ctx = { params: Promise<{ brandId: string }> };
 
 // POST /api/brands/[brandId]/members  { userId, brandRole }
-// Adiciona à marca alguém que já é membro (OWNER ou MEMBER) da empresa.
+// Adds to the brand someone who is already a member (OWNER or MEMBER) of the company.
 export async function POST(req: Request, { params }: Ctx) {
   try {
     const brandId = parseId((await params).brandId);

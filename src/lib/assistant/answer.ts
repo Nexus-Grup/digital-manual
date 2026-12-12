@@ -1,7 +1,7 @@
 import 'server-only';
 import type { PublicProduct } from '@/_data/publicProduct';
 import type { ProductAssembly } from '@/_data/getAssembly';
-import { toSpecs } from '@/_lib/productSpecs';
+import { toSpecs } from '@/lib/productSpecs';
 import type { ManualChunk } from './manualChunks';
 import { concepts, normalize, sameTerm, sentences, terms } from './text';
 
@@ -15,14 +15,11 @@ type Doc = {
   title: string;
   text: string;
   terms: string[];
-  /** spec only: the words that ask for this value (label + synonyms) */
   keys?: string[];
-  /** spec: "o torque" phrasing; step: letter */
   meta?: { label?: string; value?: string; letter?: string; page?: number };
   source?: AssistantSource;
 };
 
-// spec label (pt, from toSpecs or the sheet) -> extra words that ask for it
 const SPEC_WORDS: Record<string, string> = {
   tensão: 'tensao voltagem volt volts',
   bateria: 'bateria ah carga capacidade autonomia',
@@ -38,7 +35,6 @@ const SPEC_WORDS: Record<string, string> = {
   capacidade: 'capacidade litros',
 };
 
-// "o torque", "a tensão": article for the spec sentence
 const FEMININE = new Set(['tensão', 'bateria', 'rotação', 'potência', 'corrente', 'capacidade']);
 
 function article(label: string) {
@@ -53,7 +49,6 @@ function buildDocs(product: PublicProduct, assembly: ProductAssembly | null, man
   const docs: Doc[] = [];
   const add = (d: Omit<Doc, 'terms'>, extra = '') => docs.push({ ...d, terms: terms(`${d.title} ${d.text} ${extra}`) });
 
-  // technical sheet
   const sheet = product.technical;
   const specs = toSpecs(sheet?.specs).map((s) => ({ label: s.label, value: s.value }));
   if (sheet?.material) specs.push({ label: 'material', value: sheet.material });
@@ -69,18 +64,15 @@ function buildDocs(product: PublicProduct, assembly: ProductAssembly | null, man
     );
   }
 
-  // highlights
   for (const c of product.information?.cards ?? []) {
     add({ kind: 'highlight', title: c.title, text: c.description ?? '', source: { label: 'Informações', href: `${base}/informacoes` } });
   }
 
-  // description (split so the best sentences can be quoted)
   const about = product.information?.description ?? product.description ?? '';
   for (const s of sentences(about)) {
     add({ kind: 'about', title: product.name, text: s, source: { label: 'Informações', href: `${base}/informacoes` } });
   }
 
-  // assembly steps
   for (const step of assembly?.steps ?? []) {
     add(
       {
@@ -94,7 +86,6 @@ function buildDocs(product: PublicProduct, assembly: ProductAssembly | null, man
     );
   }
 
-  // manual (Portuguese pages of the PDF)
   for (const chunk of manual) {
     add({
       kind: 'manual',
@@ -132,7 +123,7 @@ function rank(docs: Doc[], query: Concept[], boost: Partial<Record<DocKind, numb
       query.forEach((c, i) => {
         let tf = doc.terms.filter((t) => matches(t, c)).length;
         if (!tf) return;
-        if (doc.kind === 'spec') tf = 1; // a sheet value lists its synonyms on purpose
+        if (doc.kind === 'spec') tf = 1;
         score += idf[i] * ((tf * (K1 + 1)) / (tf + K1 * (1 - B + (B * doc.terms.length) / avg)));
       });
       return { doc, score: score * KIND_WEIGHT[doc.kind] * (boost[doc.kind] ?? 1) };
@@ -174,7 +165,6 @@ export function answerQuestion(
   const base = `/produtos/${product.id}`;
   const steps = assembly?.steps ?? [];
 
-  // small talk
   if (/^(oi|ola|bom dia|boa tarde|boa noite|e ai|opa)\b/.test(q) && q.split(' ').length <= 4) {
     return { paragraphs: [`Oi! Eu sou o Lucca. Pode perguntar sobre a ${product.name}: ficha técnica, montagem, uso ou cuidados.`], sources: [] };
   }
@@ -182,7 +172,6 @@ export function answerQuestion(
     return { paragraphs: ['De nada! Se surgir outra dúvida, é só perguntar.'], sources: [] };
   }
 
-  // "how many steps" / "how do I assemble it" -> overview of the steps
   if (steps.length && /(quantos passos|quantas etapas|passo a passo|como (eu )?(monto|montar|faco a montagem)|etapas da montagem)/.test(q)) {
     return {
       paragraphs: [
@@ -193,7 +182,6 @@ export function answerQuestion(
     };
   }
 
-  // "passo B" -> that step
   const stepMatch = q.match(/\b(?:passo|etapa)\s+([a-z0-9])\b/);
   if (stepMatch) {
     const step = steps.find((s) => s.label.toLowerCase() === stepMatch[1]);
@@ -211,13 +199,11 @@ export function answerQuestion(
     return { paragraphs: ['Pode escrever sua dúvida com um pouco mais de detalhe? Por exemplo: “qual é o torque?” ou “como encaixo a bateria?”.'], sources: [] };
   }
 
-  // "how do I…" / "can I…" questions ask for a procedure: steps and the manual, not sheet values
   const procedural = /\b(como|posso|devo|pode|consigo|da pra|para que serve|o que fazer)\b/.test(q);
   const docs = buildDocs(product, assembly, manual, pdfUrl);
   const { results, idf } = rank(docs, query, procedural ? { spec: 0.35, step: 1.3, manual: 1.15 } : {});
   const best = results[0];
 
-  // sheet values asked for by name ("qual a tensão e o torque?"): answer all of them directly
   const requested = procedural
     ? []
     : docs.filter((d) => d.kind === 'spec' && d.keys!.some((k) => originals.some((o) => sameTerm(k, o)))).slice(0, 4);
@@ -256,7 +242,6 @@ export function answerQuestion(
     paragraphs.push(`“${bestSentences(doc.text, query, idf)}”`);
   }
 
-  // a second, different source when it is also a strong match (e.g. a step + the manual page)
   const second = results.find((r) => r.doc !== doc && r.doc.kind !== doc.kind && r.score >= best.score * 0.7);
   if (second && second.doc.kind === 'manual') {
     paragraphs.push(`O manual também fala disso (página ${second.doc.meta!.page}): “${bestSentences(second.doc.text, query, idf, 1)}”`);

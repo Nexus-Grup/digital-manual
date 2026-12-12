@@ -1,8 +1,8 @@
 import { notFound, redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
-import { BrandForm } from '@/_components/userPanelComponents/brands/BrandForm';
-import { BrandUsers } from '@/_components/userPanelComponents/brands/BrandUsers';
+import { BrandForm } from '@/_components/panel/brands/BrandForm/BrandForm';
+import { BrandUsers } from '@/_components/panel/brands/BrandUsers/BrandUsers';
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Editar marca" };
@@ -54,7 +54,6 @@ export default async function EditBrandPage({
   });
   if (!brand) notFound();
 
-  // ADMIN, OWNER ou MANAGER da empresa dona da marca editam (a API confere de novo)
   const canManage =
     user.systemRole === 'ADMIN' ||
     brand.company.userCompanies.some(

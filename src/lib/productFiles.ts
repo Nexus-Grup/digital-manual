@@ -1,4 +1,3 @@
-// Tipos de arquivo aceitos no upload, com tamanho máximo e conferência do conteúdo real.
 export type FileKind = 'image' | 'audio' | 'pdf' | 'model';
 
 const MB = 1024 * 1024;
@@ -29,7 +28,7 @@ export const FILE_KINDS: Record<FileKind, { maxSize: number; rules: Rule[] }> = 
 
 export const isFileKind = (v: unknown): v is FileKind => typeof v === 'string' && v in FILE_KINDS;
 
-/** extensão do nome do arquivo -> regra (jpeg vira jpg) */
+/** file name extension -> rule (jpeg becomes jpg) */
 export function ruleForName(kind: FileKind, fileName: string) {
   const ext = fileName.split('.').pop()?.toLowerCase().replace('jpeg', 'jpg') ?? '';
   return FILE_KINDS[kind].rules.find((r) => r.ext === ext) ?? null;

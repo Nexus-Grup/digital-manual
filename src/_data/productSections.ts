@@ -1,7 +1,6 @@
 import { getAssembly } from '@/_data/getAssembly';
 import { getManual } from '@/_data/getManual';
 
-/** Which optional product pages have content (same rules the pages use before calling notFound()). */
 export type ProductSections = {
   manual: boolean;
   assembly: boolean;
