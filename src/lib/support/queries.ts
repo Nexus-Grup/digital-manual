@@ -4,6 +4,7 @@ import { HttpError } from "@/lib/companyAccess";
 import { prisma } from "@/lib/prisma";
 import { SUPPORT_TEAM_LABEL } from "./constants";
 import { describeRelated } from "./format";
+import { signAttachments } from "./signAttachments";
 import type { TicketDetailView, TicketListItem, TicketTargets } from "./types";
 
 const relatedSelect = {
@@ -137,7 +138,7 @@ export async function getTicketDetail(userId: number, ticketId: number): Promise
     related: describeRelated(t),
     hasAssignee: t.assigneeId !== null,
     createdAt: t.createdAt.toISOString(),
-    messages: t.messages.map((m) => {
+    messages: await signAttachments(t.messages).then((list) => list.map((m) => {
       const fromSupport = m.author.id !== userId;
       return {
         id: m.id,
@@ -148,6 +149,6 @@ export async function getTicketDetail(userId: number, ticketId: number): Promise
         authorName: fromSupport ? SUPPORT_TEAM_LABEL : `${m.author.firstName} ${m.author.lastName}`,
         attachments: m.attachments,
       };
-    }),
+    })),
   };
 }
