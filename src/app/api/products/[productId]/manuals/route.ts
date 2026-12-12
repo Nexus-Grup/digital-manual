@@ -8,7 +8,7 @@ import { getProgress } from '@/lib/productQueries';
 
 type Ctx = { params: Promise<{ productId: string }> };
 
-// PUT: etapa 4. Troca a lista de manuais pela que veio na tela.
+// PUT: step 4. Replaces the manual list with the one sent by the screen.
 export async function PUT(req: Request, { params }: Ctx) {
   try {
     const productId = parseId((await params).productId);

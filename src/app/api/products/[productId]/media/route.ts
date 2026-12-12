@@ -8,7 +8,7 @@ import { getProgress } from '@/lib/productQueries';
 
 type Ctx = { params: Promise<{ productId: string }> };
 
-// PUT: etapa 2. Troca todo o conteúdo de mídia pelo que veio na tela.
+// PUT: step 2. Replaces all media content with what the screen sent.
 export async function PUT(req: Request, { params }: Ctx) {
   try {
     const productId = parseId((await params).productId);

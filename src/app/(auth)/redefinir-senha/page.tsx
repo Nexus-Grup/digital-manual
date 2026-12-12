@@ -1,5 +1,5 @@
-import ResetPasswordForm from '@/_components/authComponents/ResetPasswordForm';
-import styles from '@/_styles/cssAuthPage/ForgotPage.module.css';
+import ResetPasswordForm from '@/_components/auth/ResetPasswordForm/ResetPasswordForm';
+import styles from '@/_components/auth/shared/PasswordRecovery.module.css';
 
 import type { Metadata } from "next";
 
@@ -12,7 +12,6 @@ export default async function ResetPasswordPage({
 }) {
   const { email } = await searchParams;
 
-  // same wrapper as /esqueci-a-senha
   return (
     <main id="conteudo" className={styles.page}>
       <ResetPasswordForm initialEmail={email ?? ''} />

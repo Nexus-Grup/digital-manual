@@ -24,7 +24,6 @@ export async function POST(req: Request) {
   try {
     const user = await requireUser();
     const data = await readBody(req, companyInput);
-    // quem cria vira OWNER automaticamente
     const company = await prisma.company.create({
       data: { ...data, userCompanies: { create: { userId: user.id, companyRole: 'OWNER' } } },
       select: { id: true, name: true },

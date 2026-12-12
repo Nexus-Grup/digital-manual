@@ -28,7 +28,7 @@ export async function GET(req: Request) {
   }
 }
 
-// POST /api/products  -> etapa 1: cria o produto como rascunho
+// POST /api/products  -> step 1: creates the product as a draft
 export async function POST(req: Request) {
   try {
     const data = await readBody(req, createProductInput);
@@ -41,7 +41,6 @@ export async function POST(req: Request) {
     const product = await prisma.product.create({
       data: {
         ...data,
-        // o schema entrega string | null; o Prisma exige o enum
         subcategory: data.subcategory as ProductSubcategory | null,
         status: 'DRAFT',
       },

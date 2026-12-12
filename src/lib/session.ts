@@ -11,10 +11,13 @@ function getKey() {
   return new TextEncoder().encode(secret);
 }
 
-export async function createSession(userId: number, remember: boolean) {
+export type SessionData = { userId: number; version: number; remember: boolean };
+
+/** `version` must match User.sessionVersion: bumping that column signs out every older session. */
+export async function createSession(userId: number, remember: boolean, version: number) {
   const maxAge = remember ? 30 * DAY : DAY;
 
-  const token = await new SignJWT({})
+  const token = await new SignJWT({ sv: version, rem: remember })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(String(userId))
     .setIssuedAt()
@@ -27,22 +30,26 @@ export async function createSession(userId: number, remember: boolean) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    // Sem "Remember me": cookie de sessão (some ao fechar o navegador)
     ...(remember && { maxAge }),
   });
 }
 
-/** Retorna o id do usuário da sessão, ou null se ausente/inválida/expirada. */
-export async function readSession(): Promise<number | null> {
+/** Returns the session data, or null if missing/invalid/expired. Tokens issued before versioning count as version 0. */
+export async function readSession(): Promise<SessionData | null> {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (!token) return null;
 
-  const key = getKey(); // Garante que erro de .env ausente não seja mascarado
+  const key = getKey();
 
   try {
     const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
-    const id = Number(payload.sub);
-    return Number.isInteger(id) ? id : null;
+    const userId = Number(payload.sub);
+    if (!Number.isInteger(userId)) return null;
+    return {
+      userId,
+      version: typeof payload.sv === "number" ? payload.sv : 0,
+      remember: payload.rem === true,
+    };
   } catch {
     return null;
   }

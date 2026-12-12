@@ -1,5 +1,4 @@
-// app/not-found.tsx
-import LuccaError from "@/_components/global/LuccaError";
+import LuccaError from "@/_components/shared/LuccaError/LuccaError";
 
 import type { Metadata } from "next";
 

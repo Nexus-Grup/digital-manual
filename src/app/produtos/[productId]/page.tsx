@@ -1,16 +1,15 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import LuccaLoader from '@/_components/global/LuccaLoader';
-import ProductHome from '@/_components/productComponents/home/ProductHome';
+import LuccaLoader from '@/_components/shared/LuccaLoader/LuccaLoader';
+import ProductHome from '@/_components/product/ProductHome/ProductHome';
 import { getPublicProduct } from '@/_data/publicProduct';
 import { getAssembly } from '@/_data/getAssembly';
 
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: 'Início | Manual digital',
-  description: 'Conheça a ferramenta: destaques, ficha técnica, montagem ilustrada, manual e vídeos em um só lugar.',
+  title: 'Início',
 };
 
 type PageProps = { params: Promise<{ productId: string }> };

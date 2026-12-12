@@ -17,7 +17,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   }
 }
 
-// O usuário só pode marcar o próprio chamado como resolvido.
+// Users can only mark their own ticket as resolved.
 export async function PATCH(req: Request, { params }: Ctx) {
   try {
     const user = await requireUser();

@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { SUPPORT_BASE } from "@/lib/support/constants";
 import { getTicketTargets } from "@/lib/support/queries";
-import { NewTicketForm } from "@/_components/userPanelComponents/support/user/NewTicketForm";
-import page from "@/_styles/cssUserPanelPage/support/supportPage.module.css";
+import { NewTicketForm } from "@/_components/panel/support/user/NewTicketForm/NewTicketForm";
+import page from "@/_components/panel/support/shared/Support.module.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Novo chamado" };
@@ -13,7 +13,6 @@ export const instant = false;
 export default async function NewTicketPage() {
   const user = await getCurrentUser();
   if (!user) return null;
-  // Admin atende chamados, não abre: volta para a fila.
   if (user.systemRole === "ADMIN") redirect(SUPPORT_BASE);
   const targets = await getTicketTargets(user.id);
 

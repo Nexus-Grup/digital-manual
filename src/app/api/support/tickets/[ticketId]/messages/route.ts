@@ -6,7 +6,7 @@ import { messageInput } from "@/lib/support/schemas";
 
 type Ctx = { params: Promise<{ ticketId: string }> };
 
-// O usuário responde no próprio chamado (sempre pública, nunca nota interna).
+// The user replies on their own ticket (always public, never an internal note).
 export async function POST(req: Request, { params }: Ctx) {
   try {
     const user = await requireUser();
@@ -20,7 +20,6 @@ export async function POST(req: Request, { params }: Ctx) {
     if (!ticket) throw new HttpError(404, "Chamado não encontrado");
     if (ticket.status === "CLOSED") throw new HttpError(409, "Este chamado está fechado. Abra um novo");
 
-    // Resposta do usuário reabre chamado resolvido e tira "aguardando você".
     const nextStatus: TicketStatus | undefined =
       ticket.status === "RESOLVED" || ticket.status === "AWAITING_USER"
         ? ticket.assigneeId ? "IN_PROGRESS" : "OPEN"

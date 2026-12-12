@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { HttpError, requireUser } from '@/lib/companyAccess';
 
-/** Valida o corpo com zod e devolve a primeira mensagem de erro como HttpError 400. */
+/** Validates the body with zod and throws the first error message as HttpError 400. */
 export function parseBody<S extends z.ZodTypeAny>(schema: S, data: unknown): z.infer<S> {
   const result = schema.safeParse(data);
   if (!result.success) {
@@ -11,7 +11,7 @@ export function parseBody<S extends z.ZodTypeAny>(schema: S, data: unknown): z.i
   return result.data;
 }
 
-/** Converte o parâmetro da rota em id numérico (404 se for inválido). */
+/** Converts the route param into a numeric id (404 if invalid). */
 export function parseId(value: string) {
   const id = Number(value);
   if (!Number.isInteger(id) || id <= 0) throw new HttpError(404, 'Não encontrado');
@@ -19,8 +19,8 @@ export function parseId(value: string) {
 }
 
 /**
- * Quem pode criar e editar marcas de uma empresa:
- * OWNER ou MANAGER da empresa, ou ADMIN da plataforma.
+ * Who can create and edit a company's brands:
+ * the company's OWNER or MANAGER, or a platform ADMIN.
  */
 export async function assertCanManageBrands(userId: number, companyId: number) {
   const membership = await prisma.userCompany.findUnique({
@@ -39,9 +39,9 @@ export async function assertCanManageBrands(userId: number, companyId: number) {
 }
 
 /**
- * Para rotas de uma marca existente: exige login e que o usuário seja
- * OWNER ou MANAGER da empresa dona da marca (ou ADMIN).
- * Devolve o usuário e a marca.
+ * For routes of an existing brand: requires sign-in and the user to be
+ * OWNER or MANAGER of the company that owns the brand (or ADMIN).
+ * Returns the user and the brand.
  */
 export async function requireBrandManager(brandId: number) {
   const user = await requireUser();
@@ -56,7 +56,7 @@ export async function requireBrandManager(brandId: number) {
   return { user, brand };
 }
 
-/** Vínculo de um usuário com a marca (404 se não existir). */
+/** A user's membership in the brand (404 if it does not exist). */
 export async function findBrandMember(brandId: number, companyId: number, userId: number) {
   const member = await prisma.userBrand.findFirst({
     where: { brandId, userCompany: { userId, companyId } },

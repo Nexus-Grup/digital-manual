@@ -6,7 +6,7 @@ import { requireProductAccess } from '@/lib/productAccess';
 
 type Ctx = { params: Promise<{ productId: string }> };
 
-// POST: gera um novo QR Code (QR-001, QR-002...) com um endereço único /qr/{token}
+// POST: generates a new QR Code (QR-001, QR-002...) with a unique address /qr/{token}
 export async function POST(req: Request, { params }: Ctx) {
   try {
     const productId = parseId((await params).productId);

@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import {
   SettingsSidebar,
   type BrandCompany,
-} from "@/_components/userPanelComponents/settings/SettingsSidebar";
+} from "@/_components/panel/settings/SettingsSidebar/SettingsSidebar";
 
 export const instant = false;
 
@@ -19,7 +19,6 @@ export default async function SettingsLayout({
   const isAdmin = user.systemRole === "ADMIN";
 
   const [companyRows, brandRows, brandCompanies] = await Promise.all([
-    // ADMIN vê todas as empresas; os demais só as que são OWNER
     isAdmin
       ? prisma.company.findMany({
           where: { isActive: true },
@@ -38,7 +37,6 @@ export default async function SettingsLayout({
           })
           .then((rows) => rows.map((r) => r.company)),
 
-    // Marcas: ADMIN vê todas; OWNER e MANAGER veem todas da empresa; MEMBER vê apenas as vinculadas em userBrands
     prisma.brand.findMany({
       where: {
         isActive: true,
@@ -76,7 +74,6 @@ export default async function SettingsLayout({
       orderBy: { name: "asc" },
     }),
 
-    // Todas as empresas de que o usuário faz parte (lista do Brand Editor)
     isAdmin
       ? prisma.company
           .findMany({
@@ -101,19 +98,17 @@ export default async function SettingsLayout({
               id: r.company.id,
               name: r.company.name,
               role: r.companyRole,
-              canCreateBrand: r.companyRole === "OWNER", // manager e member não criam marca
+              canCreateBrand: r.companyRole === "OWNER",
             }))
           ),
   ]);
 
-  // Tudo que está na lista de empresas já é editável (ADMIN ou OWNER)
   const companies = companyRows.map((c) => ({
     id: c.id,
     name: c.name,
     canEdit: true,
   }));
 
-  // ADMIN, OWNER e MANAGER podem editar as marcas
   const brands = brandRows.map((b) => ({
     id: b.id,
     name: b.name,
@@ -125,10 +120,8 @@ export default async function SettingsLayout({
       ),
   }));
 
-  // Membro comum e Manager não veem a área de administração de empresas
   const showCompanies = isAdmin || companies.length > 0;
 
-  // Quem é só MEMBER não vê o Brand Editor
   const showBrands =
     isAdmin ||
     brandCompanies.some((c) => c.role === "OWNER" || c.role === "MANAGER");
@@ -143,7 +136,6 @@ export default async function SettingsLayout({
           showCompanies={showCompanies}
           showBrands={showBrands}
         />
-        {/* the page content is the main region (the sidebar stays outside it) */}
         <main id="conteudo" className="container-stage-section">
           {children}
         </main>

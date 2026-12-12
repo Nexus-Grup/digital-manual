@@ -8,7 +8,7 @@ import { getProgress } from '@/lib/productQueries';
 
 type Ctx = { params: Promise<{ productId: string }> };
 
-// PUT: etapa 5. Informações (com cards) + guias de montagem (com passos).
+// PUT: step 5. Information (with cards) + assembly guides (with steps).
 export async function PUT(req: Request, { params }: Ctx) {
   try {
     const productId = parseId((await params).productId);
@@ -16,7 +16,6 @@ export async function PUT(req: Request, { params }: Ctx) {
     const { information, assemblies } = await readBody(req, guidesInput);
     assertOwnMedia(productId, assemblies.flatMap((a) => [a.imageUrl, ...a.steps.map((s) => s.imageUrl)]));
 
-    // apagar a informação/guia apaga também os cards/passos (onDelete: Cascade)
     const ops: Prisma.PrismaPromise<unknown>[] = [
       prisma.information.deleteMany({ where: { productId } }),
       prisma.assembly.deleteMany({ where: { productId } }),

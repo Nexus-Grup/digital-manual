@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { editableBrands, listProducts, visibleBrands } from "@/lib/productQueries";
-import { ProductsList, type ListFilters } from "@/_components/userPanelComponents/products/ProductsList";
-import styles from '@/_styles/cssUserPanelPage/products/Products.module.css'
+import { ProductsList, type ListFilters } from "@/_components/panel/products/ProductsList/ProductsList";
+import styles from '@/_components/panel/products/shared/Products.module.css'
 
 export const instant = false;
 

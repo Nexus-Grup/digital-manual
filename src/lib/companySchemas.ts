@@ -13,7 +13,6 @@ export const companyInput = z.object({
     .nullish()
     .transform(emptyToNull)
     .refine((v) => !v || /^https?:\/\//i.test(v), 'O site precisa começar com http:// ou https://'),
-  // só aceita arquivos enviados pela nossa rota de upload
   logoUrl: z
     .string()
     .trim()

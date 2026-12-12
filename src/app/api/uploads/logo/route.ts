@@ -31,7 +31,6 @@ export async function POST(req: Request) {
     const buffer = Buffer.from(await file.arrayBuffer());
     if (!kind.valid(buffer)) throw new HttpError(400, 'O conteúdo do arquivo não corresponde ao tipo');
 
-    // Nome aleatório: ninguém adivinha a URL nem sobrescreve o arquivo de outro
     const objectPath = `companies/${randomUUID()}.${kind.ext}`;
 
     const supabase = getSupabaseAdmin();
@@ -40,7 +39,7 @@ export async function POST(req: Request) {
       .from(LOGO_BUCKET)
       .upload(objectPath, buffer, {
         contentType: file.type,
-        cacheControl: '31536000', // 1 ano (o nome nunca se repete)
+        cacheControl: '31536000',
         upsert: false,
       });
 

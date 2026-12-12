@@ -3,10 +3,10 @@ import { z } from 'zod';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { HttpError, handleError, readBody, requireUser } from '@/lib/companyAccess';
+import { createSession, readSession } from '@/lib/session';
 
 const passwordInput = z.object({
   currentPassword: z.string().min(1, 'Digite sua senha atual'),
-  // bcrypt só considera os primeiros 72 bytes, por isso o limite
   newPassword: z.string().min(8, 'Use pelo menos 8 caracteres').max(72, 'Use no máximo 72 caracteres'),
 });
 
@@ -22,7 +22,6 @@ export async function POST(req: Request) {
     });
     if (!row) throw new HttpError(404, 'Usuário não encontrado');
 
-    // 400 (e não 401) para a tela não tratar "senha errada" como sessão expirada
     const valid = await bcrypt.compare(currentPassword, row.passwordHash);
     if (!valid) throw new HttpError(400, 'A senha atual está incorreta');
 
@@ -30,14 +29,21 @@ export async function POST(req: Request) {
       throw new HttpError(400, 'A nova senha precisa ser diferente da atual');
     }
 
-    await prisma.$transaction([
+    const [updated] = await prisma.$transaction([
       prisma.user.update({
         where: { id: me.id },
-        data: { passwordHash: await bcrypt.hash(newPassword, 12), mustChangePassword: false },
+        data: {
+          passwordHash: await bcrypt.hash(newPassword, 12),
+          mustChangePassword: false,
+          sessionVersion: { increment: 1 },
+        },
+        select: { sessionVersion: true },
       }),
-      // Qualquer código de "esqueci a senha" pendente deixa de valer
       prisma.passwordResetCode.deleteMany({ where: { userId: me.id } }),
     ]);
+
+    const session = await readSession();
+    await createSession(me.id, session?.remember ?? false, updated.sessionVersion);
 
     return NextResponse.json({ ok: true });
   } catch (e) {

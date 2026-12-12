@@ -8,7 +8,7 @@ import { adminUpdateInput } from "@/lib/support/schemas";
 
 type Ctx = { params: Promise<{ ticketId: string }> };
 
-// Admin muda status e/ou prioridade. O responsável NÃO é alterado aqui (quem responde primeiro assume).
+// Admin changes status and/or priority. The assignee is NOT changed here (whoever replies first takes it).
 export async function PATCH(req: Request, { params }: Ctx) {
   try {
     await requireAdmin();

@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
-import { BrandForm } from '@/_components/userPanelComponents/brands/BrandForm';
+import { BrandForm } from '@/_components/panel/brands/BrandForm/BrandForm';
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Nova marca" };
@@ -12,8 +12,6 @@ export default async function NewBrandPage() {
   const user = await getCurrentUser();
   if (!user) redirect('/entrar');
 
-  // ADMIN vê todas as empresas; os demais, só onde são OWNER ou MANAGER
-  // (a API confere de novo ao salvar)
   const companies =
     user.systemRole === 'ADMIN'
       ? await prisma.company.findMany({

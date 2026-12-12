@@ -23,11 +23,10 @@ export async function requireUser() {
   return user;
 }
 
-/** Usuário logado precisa fazer parte da empresa (ADMIN do sistema passa como OWNER). */
+/** The signed-in user must belong to the company (a system ADMIN counts as OWNER). */
 export async function requireMember(companyId: number) {
   const user = await requireUser();
 
-  // ADMIN primeiro: mesmo sendo membro com outro role, tem acesso de OWNER
   if (user.systemRole === 'ADMIN') return { user, role: 'OWNER' as const };
 
   const m = await prisma.userCompany.findUnique({
@@ -45,8 +44,8 @@ export async function requireOwner(companyId: number) {
 }
 
 /**
- * Para pages (Server Components): ADMIN ou OWNER da empresa.
- * Não lança erro, devolve boolean (use com notFound() na page).
+ * For pages (Server Components): ADMIN or company OWNER.
+ * Does not throw; returns a boolean (use with notFound() in the page).
  */
 export async function canManageCompany(
   user: { id: number; systemRole: string },
@@ -61,9 +60,9 @@ export async function canManageCompany(
 }
 
 /**
- * Quem enxerga a área de empresas (sidebar, criar, editar):
- * ADMIN do sistema ou OWNER de ao menos uma empresa ativa.
- * Membro comum (EDITOR/VIEWER de marca) não entra.
+ * Who sees the companies area (sidebar, create, edit):
+ * a system ADMIN or the OWNER of at least one active company.
+ * Regular members (brand EDITOR/VIEWER) do not.
  */
 export async function canAccessCompanyArea(user: { id: number; systemRole: string }) {
   if (user.systemRole === 'ADMIN') return true;
@@ -74,14 +73,14 @@ export async function canAccessCompanyArea(user: { id: number; systemRole: strin
   return !!owned;
 }
 
-/** Para a rota de API que cria empresa. */
+/** For the API route that creates a company. */
 export async function requireCompanyCreator() {
   const user = await requireUser();
   if (!(await canAccessCompanyArea(user))) throw new HttpError(403, 'Ação não permitida');
   return user;
 }
 
-/** Não deixa a empresa ficar sem nenhum OWNER. */
+/** Keeps the company from being left without an OWNER. */
 export async function assertNotLastOwner(companyId: number, userId: number) {
   const target = await prisma.userCompany.findUnique({
     where: { userId_companyId: { userId, companyId } },

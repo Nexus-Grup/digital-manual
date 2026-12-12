@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import ForgotPasswordForm from '@/_components/authComponents/ForgotPasswordForm';
-import styles from '@/_styles/cssAuthPage/ForgotPage.module.css';
+import ForgotPasswordForm from '@/_components/auth/ForgotPasswordForm/ForgotPasswordForm';
+import styles from '@/_components/auth/shared/PasswordRecovery.module.css';
 
 export const metadata: Metadata = { title: 'Esqueci minha senha | Manual digital' };
 

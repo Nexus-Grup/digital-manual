@@ -49,7 +49,6 @@ export type TicketDetailView = {
 type Option = { id: number; name: string };
 export type TicketTargets = { products: Option[]; brands: Option[]; companies: Option[] };
 
-// ----- Admin -----
 export type AdminTicketListItem = {
   id: number;
   title: string;

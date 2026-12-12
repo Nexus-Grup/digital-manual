@@ -10,7 +10,6 @@ type Ctx = { params: Promise<{ productId: string }> };
 
 type Supabase = ReturnType<typeof getSupabaseAdmin>;
 
-// the background removal (BiRefNet on Hugging Face) takes a few seconds, more when the Space wakes up
 export const maxDuration = 90;
 
 // Product photos (main image and gallery): background removed and cropped to the product, saved as WebP.
@@ -24,7 +23,7 @@ async function storeCutout(supabase: Supabase, path: string, originalUrl: string
     const cutPath = path.replace(/\.[^./]+$/, '') + '-cutout.webp';
     const up = await supabase.storage.from(PRODUCT_BUCKET).upload(cutPath, data, {
       contentType: 'image/webp',
-      cacheControl: '31536000', // the name never repeats
+      cacheControl: '31536000',
       upsert: false,
     });
     if (up.error) throw up.error;
@@ -37,8 +36,8 @@ async function storeCutout(supabase: Supabase, path: string, originalUrl: string
   }
 }
 
-// POST { kind, path, cutout? }  -> depois do envio, confere o arquivo de verdade (tipo e tamanho).
-// Como o upload foi direto ao Supabase, esta é a única hora em que o servidor olha o conteúdo.
+// POST { kind, path, cutout? }  -> after the upload, checks the real file (type and size).
+// Since the upload went straight to Supabase, this is the only moment the server sees the content.
 export async function POST(req: Request, { params }: Ctx) {
   try {
     const productId = parseId((await params).productId);
@@ -53,11 +52,10 @@ export async function POST(req: Request, { params }: Ctx) {
     const url = supabase.storage.from(PRODUCT_BUCKET).getPublicUrl(path).data.publicUrl;
 
     const reject = async (message: string) => {
-      await supabase.storage.from(PRODUCT_BUCKET).remove([path]); // não deixa arquivo inválido guardado
+      await supabase.storage.from(PRODUCT_BUCKET).remove([path]);
       throw new HttpError(400, message);
     };
 
-    // só os primeiros bytes (Range): não baixa o arquivo inteiro
     const res = await fetch(url, { headers: { Range: 'bytes=0-31' }, cache: 'no-store' });
     if (!res.ok && res.status !== 206) throw new HttpError(404, 'Arquivo não encontrado. Tente enviar de novo');
 

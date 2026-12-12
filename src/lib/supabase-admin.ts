@@ -2,15 +2,14 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { LOGO_BUCKET } from "@/lib/logoUrl";
 
-// Mantém compatibilidade com arquivos que importavam LOGO_BUCKET daqui.
 export { LOGO_BUCKET } from "@/lib/logoUrl";
 
 let client: SupabaseClient | null = null;
 
 /**
- * Client com service role = acesso total. Só no servidor, nunca com NEXT_PUBLIC_.
- * Criado sob demanda (lazy) para não quebrar o `next build` quando as
- * variáveis de ambiente não estão disponíveis na hora de coletar as rotas.
+ * Service-role client = full access. Server only, never with NEXT_PUBLIC_.
+ * Created lazily so `next build` does not break when the environment
+ * variables are not available while routes are collected.
  */
 export function getSupabaseAdmin(): SupabaseClient {
   if (!client) {
@@ -31,15 +30,15 @@ export function getSupabaseAdmin(): SupabaseClient {
 }
 
 /**
- * Apaga um logo do Storage a partir da URL pública salva no banco.
- * Use ao trocar ou remover o logo de uma empresa.
+ * Deletes a logo from Storage given the public URL saved in the database.
+ * Use it when a company's logo is replaced or removed.
  */
 export async function deleteCompanyLogo(publicUrl: string | null | undefined) {
   if (!publicUrl) return;
 
   const marker = `/storage/v1/object/public/${LOGO_BUCKET}/`;
   const index = publicUrl.indexOf(marker);
-  if (index === -1) return; // não é arquivo deste bucket (ex.: logo antigo em /uploads)
+  if (index === -1) return;
 
   const objectPath = decodeURIComponent(
     publicUrl.slice(index + marker.length).split("?")[0]

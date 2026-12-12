@@ -8,9 +8,9 @@ import { adminMessageInput } from "@/lib/support/schemas";
 
 type Ctx = { params: Promise<{ ticketId: string }> };
 
-// Resposta pública ou nota interna.
-// Resposta pública: notifica o usuário, atualiza "Updated", o 1º admin que responde vira o responsável
-// e o chamado passa para "Awaiting user" (ou "Resolved" com resolve=true).
+// Public reply or internal note.
+// Public reply: notifies the user, updates "Updated", the first admin to reply becomes the assignee
+// and the ticket moves to "Awaiting user" (or "Resolved" with resolve=true).
 export async function POST(req: Request, { params }: Ctx) {
   try {
     const admin = await requireAdmin();
