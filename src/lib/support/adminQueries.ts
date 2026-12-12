@@ -3,6 +3,7 @@ import type { Prisma, TicketPriority } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_PAGE_SIZE, ADMIN_VIEWS, PRIORITY_LABEL, type AdminView } from "./constants";
 import { describeRelated } from "./format";
+import { signAttachments } from "./signAttachments";
 import type { AdminInbox, AdminTicketDetailView } from "./types";
 import { parseIdOrNull } from "./ids";
 
@@ -141,7 +142,7 @@ export async function getAdminTicketDetail(ticketId: number): Promise<AdminTicke
     product: t.product?.name ?? null,
     brand: t.brand?.name ?? null,
     company: t.company?.name ?? null,
-    messages: t.messages.map((m) => ({
+    messages: await signAttachments(t.messages).then((list) => list.map((m) => ({
       id: m.id,
       body: m.body,
       isInternal: m.isInternal,
@@ -149,6 +150,6 @@ export async function getAdminTicketDetail(ticketId: number): Promise<AdminTicke
       fromSupport: m.author.id !== t.createdById,
       authorName: fullName(m.author),
       attachments: m.attachments,
-    })),
+    }))),
   };
 }
