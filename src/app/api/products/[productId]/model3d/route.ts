@@ -9,10 +9,9 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin';
 
 type Ctx = { params: Promise<{ productId: string }> };
 
-// image-to-3D takes ~1–3 minutes on the free GPU
 export const maxDuration = 300;
 
-const GLB_MAGIC = [0x67, 0x6c, 0x54, 0x46]; // "glTF"
+const GLB_MAGIC = [0x67, 0x6c, 0x54, 0x46];
 
 // POST { imageUrls } -> generates a .glb from the product photos (main view first) and stores it like
 // an upload. { imageUrl } (single photo) is still accepted.
@@ -27,7 +26,6 @@ export async function POST(req: Request, { params }: Ctx) {
     const imageUrls = [...new Set(list.filter((u): u is string => typeof u === 'string' && u.length > 0))];
     if (imageUrls.length === 0) throw new HttpError(400, 'Envie a imagem principal primeiro');
     if (imageUrls.length > MAX_MODEL_IMAGES) throw new HttpError(400, `Use até ${MAX_MODEL_IMAGES} imagens`);
-    // only this product's own uploads: nothing else is sent to the external service
     assertOwnMedia(productId, imageUrls);
 
     const glb = await generateGlbFromImages(imageUrls);
@@ -38,7 +36,7 @@ export async function POST(req: Request, { params }: Ctx) {
     const supabase = getSupabaseAdmin();
     const { error } = await supabase.storage.from(PRODUCT_BUCKET).upload(path, glb, {
       contentType: 'model/gltf-binary',
-      cacheControl: '31536000', // the name never repeats
+      cacheControl: '31536000',
       upsert: false,
     });
     if (error) {

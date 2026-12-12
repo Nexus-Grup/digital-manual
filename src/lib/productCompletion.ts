@@ -1,7 +1,5 @@
-import type { Progress, StepKey } from '@/_lib/productTypes';
+import type { Progress, StepKey } from './productTypes';
 
-// Regra: "Basic Information" sempre conta (o produto só existe depois dela).
-// As outras 5 etapas contam quando têm conteúdo. Completo = 100%.
 const TOTAL_STEPS = 6;
 
 export function computeProgress(

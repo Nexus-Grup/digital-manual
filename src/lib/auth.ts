@@ -4,8 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { readSession } from "@/lib/session";
 
 /**
- * Usuário logado (ou null). Sempre confere no banco, então um usuário
- * desativado (isActive = false) perde o acesso mesmo com cookie válido.
+ * Signed-in user (or null). Always checks the database, so a deactivated
+ * user (isActive = false) loses access even with a valid cookie.
  */
 export const getCurrentUser = cache(async () => {
   const userId = await readSession();

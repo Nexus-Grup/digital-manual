@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { MAX_ATTEMPTS, hashCode } from "@/lib/reset-code";
+import { clientIp, isRateLimited, tooManyRequests } from "@/lib/rateLimit";
 
 const schema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -15,6 +16,8 @@ const invalid = () =>
   NextResponse.json({ error: "Código inválido ou expirado" }, { status: 400 });
 
 export async function POST(req: Request) {
+  if (isRateLimited(`reset:ip:${clientIp(req)}`, 10, 15 * 60 * 1000)) return tooManyRequests();
+
   const body = await req.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) return invalid();
@@ -54,7 +57,6 @@ export async function POST(req: Request) {
         mustChangePassword: false,
       },
     }),
-    // Código usado (e qualquer outro pendente) é descartado
     prisma.passwordResetCode.deleteMany({ where: { userId: user.id } }),
   ]);
 

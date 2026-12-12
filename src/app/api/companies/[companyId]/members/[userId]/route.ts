@@ -21,7 +21,6 @@ export async function PATCH(req: Request, { params }: Ctx) {
     await requireOwner(companyId);
     const { companyRole } = await readBody(req, roleInput);
 
-    // if (companyRole === 'MEMBER') await assertNotLastOwner(companyId, userId);
     if (companyRole !== 'OWNER') await assertNotLastOwner(companyId, userId);
 
     await prisma.userCompany.update({
@@ -35,9 +34,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
 }
 
 // DELETE /api/companies/[companyId]/members/[userId]
-// - Qualquer membro pode SAIR da própria empresa (userId = ele mesmo).
-// - Remover OUTRA pessoa continua exigindo OWNER.
-// Nos dois casos o último OWNER não pode sair.
+// - Any member can LEAVE the company themselves (userId = own id).
+// - Removing SOMEONE ELSE still requires OWNER.
+// In both cases the last OWNER cannot leave.
 export async function DELETE(_req: Request, { params }: Ctx) {
   try {
     const p = await params;
@@ -55,7 +54,6 @@ export async function DELETE(_req: Request, { params }: Ctx) {
 
     await assertNotLastOwner(companyId, userId);
 
-    // só remove o vínculo; a conta do usuário continua (UserBrand cai em cascata)
     await prisma.userCompany.delete({ where: { userId_companyId: { userId, companyId } } });
     return NextResponse.json({ ok: true });
   } catch (e) {

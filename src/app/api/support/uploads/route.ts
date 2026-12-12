@@ -12,7 +12,7 @@ const TYPES: Record<string, { ext: string; valid: (b: Buffer) => boolean }> = {
   "application/pdf": { ext: "pdf", valid: (b) => startsWith(b, [0x25, 0x50, 0x44, 0x46]) },
 };
 
-// Anexos de chamado: qualquer usuário logado (usuário ou admin) pode subir.
+// Ticket attachments: any signed-in user (user or admin) can upload.
 export async function POST(req: Request) {
   try {
     await requireUser();

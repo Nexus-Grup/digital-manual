@@ -8,10 +8,13 @@ import {
   generateCode,
   hashCode,
 } from "@/lib/reset-code";
+import { clientIp, isRateLimited, tooManyRequests } from "@/lib/rateLimit";
 
 const schema = z.object({ email: z.string().trim().toLowerCase().email() });
 
 export async function POST(req: Request) {
+  if (isRateLimited(`forgot:ip:${clientIp(req)}`, 5, 15 * 60 * 1000)) return tooManyRequests();
+
   const body = await req.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
@@ -31,7 +34,6 @@ export async function POST(req: Request) {
     if (cooledDown) {
       const code = generateCode();
 
-      // Só o código mais recente vale
       await prisma.$transaction([
         prisma.passwordResetCode.deleteMany({ where: { userId: user.id } }),
         prisma.passwordResetCode.create({
@@ -43,7 +45,6 @@ export async function POST(req: Request) {
         }),
       ]);
 
-      // Envia depois da resposta: o tempo não revela se o e-mail existe
       after(async () => {
         try {
           await sendResetCode(user.email, code);
@@ -54,6 +55,5 @@ export async function POST(req: Request) {
     }
   }
 
-  // Sempre a mesma resposta, exista ou não a conta
   return NextResponse.json({ ok: true });
 }

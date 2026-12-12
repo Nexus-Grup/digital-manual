@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
-import { UsersSelects, UsersSearch } from "@/_components/userPanelComponents/managen/UsersFilters";
+import { UsersSelects, UsersSearch } from "@/_components/panel/platform/UsersFilters/UsersFilters";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { UsersStats } from "@/_components/userPanelComponents/managen/UsersStats";
-import { UsersTable } from "@/_components/userPanelComponents/managen/UsersTable";
-import styles from "@/_styles/cssUserPanelPage/UsersPage.module.css";
+import { UsersStats } from "@/_components/panel/platform/UsersStats/UsersStats";
+import { UsersTable } from "@/_components/panel/platform/UsersTable/UsersTable";
+import styles from "@/_components/panel/platform/shared/Users.module.css";
 
 import type { Metadata } from "next";
 
@@ -15,7 +15,7 @@ const NEW_USER_HREF = "/painel/gerenciar-plataforma/usuarios/novo";
 
 type SearchParams = Promise<{ q?: string; filter?: string; company?: string }>;
 
-// Busca as empresas para o dropdown (fica dentro de Suspense)
+// Loads the companies for the dropdown (rendered inside Suspense)
 async function Toolbar() {
   const companies = await prisma.company.findMany({
     where: { isActive: true },

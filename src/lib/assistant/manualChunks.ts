@@ -3,14 +3,12 @@ import { cacheLife } from 'next/cache';
 import { normalize } from './text';
 
 export type ManualChunk = {
-  /** page of the PDF (1-based), used to link to the original */
   page: number;
   text: string;
 };
 
 const CHUNK_CHARS = 420;
 
-// language markers (normalized): multilingual manuals keep one language per block of pages
 const MARKERS: Record<string, string[]> = {
   pt: ['de', 'que', 'nao', 'para', 'com', 'uma', 'os', 'as', 'da', 'do', 'em', 'ao', 'pode', 'ferramenta', 'eletrica', 'acumulador', 'voce', 'deve'],
   es: ['el', 'la', 'los', 'las', 'y', 'con', 'una', 'herramienta', 'puede', 'del', 'usted', 'debe'],
@@ -43,9 +41,9 @@ function chunkPage(page: number, lines: string[]): ManualChunk[] {
   let buf = '';
   const flush = () => {
     const text = buf
-      .replace(/[\uE000-\uF8FF]/g, ' ') // private-use glyphs the PDF uses as bullets
+      .replace(/[\uE000-\uF8FF]/g, ' ')
       .replace(/\s+/g, ' ')
-      .replace(/([a-zà-ú])- ([a-zà-ú])/gi, '$1$2') // words hyphenated at line breaks
+      .replace(/([a-zà-ú])- ([a-zà-ú])/gi, '$1$2')
       .trim();
     if (text.length > 40 && isPortuguese(text)) chunks.push({ page, text });
     buf = '';
@@ -101,13 +99,12 @@ export async function getManualChunks(pdfUrl: string): Promise<ManualChunk[]> {
 
       const chunks: ManualChunk[] = [];
       pages.forEach((lines, i) => {
-        // only the pages written in Portuguese (multilingual manuals repeat the text per language)
         if (!isPortuguesePage(lines.join(' '))) return;
         chunks.push(...chunkPage(i + 1, lines.filter((l) => !repeated(l))));
       });
       return chunks;
     } finally {
-      await task.destroy(); // frees the parsed document
+      await task.destroy();
     }
   } catch (err) {
     console.error('manual text extraction failed', err);

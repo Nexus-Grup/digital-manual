@@ -2,21 +2,8 @@ import 'server-only';
 import { Client, handle_file } from '@gradio/client';
 import { HttpError } from '@/lib/companyAccess';
 
-/**
- * Image-to-3D with TRELLIS (Microsoft, open source) running on a free Hugging Face Space.
- * Same flow as the Space UI: open a session, preprocess the photos (removes the background),
- * then generate the textured mesh and export it as GLB.
- *
- * Several photos of the same product (front, sides, back) go through TRELLIS multi-image mode, which
- * fills in the sides the main photo does not show. Close-ups of a detail confuse it: the panel lets
- * the user leave those out.
- *
- * HF_TOKEN (free account, https://huggingface.co/settings/tokens, "Read" scope) gives a separate
- * daily GPU quota; without it the anonymous quota runs out after ~1 generation per day.
- */
 const SPACE = process.env.MODEL3D_SPACE ?? 'trellis-community/TRELLIS';
 
-// Space defaults (generate_and_extract_glb), positional because one input has no name
 const GENERATION = {
   seed: 0,
   ssGuidance: 7.5,
@@ -24,11 +11,10 @@ const GENERATION = {
   slatGuidance: 3,
   slatSteps: 12,
   multiImageAlgo: 'stochastic',
-  meshSimplify: 0.95, // keep 5% of the faces: small file, still smooth
+  meshSimplify: 0.95,
   textureSize: 1024,
 };
 
-/** TRELLIS multi-image mode works with a handful of views; more only slows it down. */
 export const MAX_MODEL_IMAGES = 8;
 
 type GradioFile = { url?: string | null; path?: string | null };
@@ -77,7 +63,7 @@ export async function generateGlbFromImages(imageUrls: string[]): Promise<Uint8A
       });
       multiimages = (pre.data as GalleryItem[][])[0];
       if (!multiimages?.length) throw new Error('runtime_error: preprocess_images returned no images');
-      image = multiimages[0].image; // ignored in multi-image mode, but the input expects a value
+      image = multiimages[0].image;
     }
 
     const g = GENERATION;
@@ -85,7 +71,6 @@ export async function generateGlbFromImages(imageUrls: string[]): Promise<Uint8A
       image, multiimages, multiimages.length > 1, g.seed, g.ssGuidance, g.ssSteps, g.slatGuidance, g.slatSteps,
       g.multiImageAlgo, g.meshSimplify, g.textureSize,
     ]);
-    // returns [preview video, extracted GLB, download GLB]
     const data = result.data as (GradioFile | null)[];
     fileUrl = data[2]?.url ?? data[1]?.url;
   } catch (err) {

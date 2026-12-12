@@ -8,15 +8,14 @@ import { deleteCompanyLogo } from '@/lib/supabase-admin';
 type Ctx = { params: Promise<{ brandId: string }> };
 
 // PATCH /api/brands/[brandId]
-//  - { isActive }                      -> ativa / desativa a marca
-//  - { name, description, logoUrl }    -> edita os dados
+//  - { isActive }                      -> activates / deactivates the brand
+//  - { name, description, logoUrl }    -> edits the data
 export async function PATCH(req: Request, { params }: Ctx) {
   try {
     const brandId = parseId((await params).brandId);
     const { brand } = await requireBrandManager(brandId);
     const body = await req.json().catch(() => null);
 
-    // Corpo só com { isActive }: não pode mexer nos outros campos
     if (
       body &&
       typeof body === 'object' &&
@@ -39,7 +38,6 @@ export async function PATCH(req: Request, { params }: Ctx) {
       },
     });
 
-    // Logo trocado ou removido: apaga o arquivo antigo do Storage
     if (brand.imgUrl && brand.imgUrl !== data.logoUrl) {
       await deleteCompanyLogo(brand.imgUrl).catch(() => undefined);
     }

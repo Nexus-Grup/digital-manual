@@ -1,11 +1,7 @@
-// Showcase categories and the product search URL (pt-BR). No server code: safe in client components.
-
-/** Showcase categories (strategy: appliances, furniture, tools, electronics) plus a catch-all. */
 export const SHOWCASE_CATEGORIES = ["appliances", "furniture", "tools", "electronics"] as const;
 export type MainCategory = (typeof SHOWCASE_CATEGORIES)[number];
 export type ShowcaseCategory = MainCategory | "other";
 
-/** Second filter level: product types inside each category (e.g. Tools › Drills). */
 export const SUBCATEGORIES = {
     appliances: ["refrigerator", "washer", "microwave"],
     furniture: ["wardrobe", "tvStand", "desk"],
@@ -28,8 +24,6 @@ export function isShowcaseSubcategory(category: ShowcaseCategory, value: string 
     return subcategoriesOf(category).includes(value as ShowcaseSubcategory);
 }
 
-// ===== Search URL (pt-BR): /produtos?busca=parafusadeira&categoria=ferramentas&tipo=furadeiras =====
-// Internal values stay in English (code and data); only the URL is in Portuguese.
 
 const CATEGORY_SLUGS: Record<ShowcaseCategory, string> = {
     appliances: "eletrodomesticos",
@@ -79,7 +73,6 @@ export function parseProductSearch(params: Record<string, string | string[] | un
     const query = (first(params.busca) || first(params.q)).trim();
     const categoryValue = fromSlug(CATEGORY_SLUGS, first(params.categoria) || first(params.category));
     const category = isShowcaseCategory(categoryValue) ? categoryValue : null;
-    // the type only counts when it belongs to the active category
     const subValue = fromSlug(SUBCATEGORY_SLUGS, first(params.tipo) || first(params.sub));
     const subcategory = category && isShowcaseSubcategory(category, subValue) ? subValue : null;
     return { query, category, subcategory };

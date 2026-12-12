@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import styles from "@/_styles/cssProductPage/ProductView.module.css";
+import styles from "@/_components/product/shared/ProductView.module.css";
 import { getAssembly } from "@/_data/getAssembly";
-import AssemblyViewer from "@/_components/productComponents/AssemblyViewer";
-import LuccaLoader from "@/_components/global/LuccaLoader";
+import AssemblyViewer from "@/_components/product/AssemblyViewer/AssemblyViewer";
+import LuccaLoader from "@/_components/shared/LuccaLoader/LuccaLoader";
 
 interface PageProps {
   params: Promise<{ productId: string }>;

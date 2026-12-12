@@ -5,8 +5,8 @@ import { Bell } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDateTime } from "@/lib/support/format";
-import styles from "@/_styles/cssUserPanelPage/NotificationsPage.module.css";
-import { MarkAllReadButton } from "@/_components/userPanelComponents/utils_panel/MarkAllReadButton";
+import styles from "./page.module.css";
+import { MarkAllReadButton } from "@/_components/panel/notifications/MarkAllReadButton/MarkAllReadButton";
 
 export const metadata: Metadata = { title: "Notificações" };
 

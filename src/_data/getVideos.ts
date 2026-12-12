@@ -4,7 +4,7 @@ import { parseProductId, productVisibility } from './publicProduct';
 
 export type PublicVideo = { url: string; title: string };
 
-/** Videos do produto (so de produtos visiveis ao publico). */
+/** Product videos (only for products visible to the public). */
 export async function getVideos(productId: string): Promise<PublicVideo[]> {
   const id = parseProductId(productId);
   if (!id) return [];

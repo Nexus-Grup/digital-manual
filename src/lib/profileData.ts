@@ -1,16 +1,12 @@
 import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { HttpError } from '@/lib/companyAccess';
-import type { ProfileBrand, ProfileCompany } from '@/_components/userPanelComponents/profile/ProfileMemberships';
-import type { ProfileUser } from '@/_components/userPanelComponents/profile/ProfileView';
+import type { ProfileBrand, ProfileCompany } from '@/_components/panel/profile/ProfileMemberships/ProfileMemberships';
+import type { ProfileUser } from '@/_components/panel/profile/ProfileView/ProfileView';
 
-// Mesmas regras do layout de settings:
-// - só OWNER edita a empresa
-// - OWNER e MANAGER enxergam e editam todas as marcas da empresa
-// - MEMBER só vê as marcas em que foi vinculado (UserBrand), sem editar
 const ONLY_OWNER_MSG = 'Você é o único proprietário desta empresa. Adicione outro proprietário antes de sair.';
 
-/** Tudo que a página /painel/perfil precisa, já com as regras aplicadas. */
+/** Everything the /painel/perfil page needs, with the access rules already applied. */
 export async function getProfileData(userId: number) {
   const found = await prisma.user.findUnique({
     where: { id: userId },
@@ -44,7 +40,6 @@ export async function getProfileData(userId: number) {
     },
   });
 
-  // Quantos owners ativos cada empresa tem (para travar o "Leave" do último)
   const ownerCounts = await prisma.userCompany.groupBy({
     by: ['companyId'],
     where: {
@@ -65,7 +60,6 @@ export async function getProfileData(userId: number) {
       m.companyRole === 'OWNER' && (owners.get(m.companyId) ?? 0) <= 1 ? ONLY_OWNER_MSG : null,
   }));
 
-  // Marcas atribuídas diretamente (UserBrand)
   const brandMap = new Map<number, ProfileBrand>();
   for (const m of memberships) {
     for (const ub of m.userBrands) {
@@ -80,7 +74,6 @@ export async function getProfileData(userId: number) {
     }
   }
 
-  // + todas as marcas das empresas onde é OWNER ou MANAGER (acesso implícito)
   const implicit = new Map<number, 'OWNER' | 'MANAGER'>();
   for (const m of memberships) {
     if (m.companyRole === 'OWNER' || m.companyRole === 'MANAGER') implicit.set(m.companyId, m.companyRole);
@@ -93,7 +86,6 @@ export async function getProfileData(userId: number) {
     });
     for (const b of implicitBrands) {
       const role = implicit.get(b.companyId)!;
-      // O acesso pela empresa vale mais que um papel de marca que ele também tenha
       brandMap.set(b.id, {
         brandId: b.id,
         name: b.name,

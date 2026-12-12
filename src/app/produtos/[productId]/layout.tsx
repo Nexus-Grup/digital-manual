@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
-import ProductHeader, { ProductHeaderFallback } from "@/_components/productComponents/ProductHeader";
-import HubButton from "@/_components/productComponents/hubButton";
-import VideoShell from "@/_components/productComponents/VideoShell";
-import { VideosProvider } from "@/_components/productComponents/VideosContext";
+import ProductHeader, { ProductHeaderFallback } from "@/_components/product/ProductHeader/ProductHeader";
+import HubButton from "@/_components/product/HubButton/HubButton";
+import VideoShell from "@/_components/product/VideoShell/VideoShell";
+import { VideosProvider } from "@/_components/product/context/VideosContext";
 import { getVideos } from "@/_data/getVideos";
-import { getAudios } from "@/_data/geAudios";
+import { getAudios } from "@/_data/getAudios";
 import { getProductSections } from "@/_data/productSections";
-import ReadAloud from "@/_components/productComponents/ReadAloud";
-import styles from "@/_styles/cssProductPage/ProductLayout.module.css";
+import ReadAloud from "@/_components/shared/ReadAloud/ReadAloud";
+import styles from "./layout.module.css";
 
 export const metadata: Metadata = {
   title: "Manual Digital",

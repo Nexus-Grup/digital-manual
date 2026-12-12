@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getUserTickets, resolveTicketTarget } from "@/lib/support/queries";
 import { createTicketInput } from "@/lib/support/schemas";
 
-// Lista os chamados do usuário logado.
+// Lists the signed-in user's tickets.
 export async function GET() {
   try {
     const user = await requireUser();
@@ -14,7 +14,7 @@ export async function GET() {
   }
 }
 
-// Abre um chamado. A descrição vira a primeira mensagem.
+// Opens a ticket. The description becomes the first message.
 export async function POST(req: Request) {
   try {
     const user = await requireUser();

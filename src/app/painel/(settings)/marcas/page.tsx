@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import styles from "@/_styles/cssUserPanelPage/EditBrands.module.css";
+import styles from "./page.module.css";
 
 export const metadata: Metadata = { title: "Marcas" };
 

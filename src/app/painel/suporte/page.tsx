@@ -1,12 +1,12 @@
 import { getCurrentUser } from "@/lib/auth";
-import { AdminInboxView } from "@/_components/userPanelComponents/support/admin/AdminInboxView";
-import { UserTicketsView } from "@/_components/userPanelComponents/support/user/UserTicketsView";
+import { AdminInboxView } from "@/_components/panel/support/admin/AdminInboxView/AdminInboxView";
+import { UserTicketsView } from "@/_components/panel/support/user/UserTicketsView/UserTicketsView";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Suporte" };
 
 export const instant = false;
-// /support: ADMIN vê a fila de todos os chamados; usuário vê os próprios.
+// ADMIN sees the queue of every ticket; users see their own.
 export default async function SupportPage({
   searchParams,
 }: {

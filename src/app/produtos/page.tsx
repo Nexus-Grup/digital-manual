@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-// Same root as the landing page: colors and Material 3 theme tokens (the brand font comes from <body>).
-import landingStyles from "@/_styles/landingPage/LandingPage.module.css";
-import MaterialRegistry from "@/_components/landingPage/MaterialRegistry";
-import ProductHeader, { ProductHeaderFallback } from "@/_components/productComponents/ProductHeader";
-import ProductSearchView, { ProductSearchFallback } from "@/_components/productSearch/ProductSearchView";
+import landingStyles from "@/_components/shared/LandingPage.module.css";
+import MaterialRegistry from "@/_components/shared/MaterialRegistry/MaterialRegistry";
+import ProductHeader, { ProductHeaderFallback } from "@/_components/product/ProductHeader/ProductHeader";
+import ProductSearchView, { ProductSearchFallback } from "@/_components/productSearch/ProductSearchView/ProductSearchView";
 
 export const metadata: Metadata = {
     title: "Encontre o manual do seu produto | Manual digital",
@@ -18,7 +17,6 @@ export default function ProductsPage({ searchParams }: PageProps<"/produtos">) {
         <div className={landingStyles["landing"]}>
             <MaterialRegistry />
             <Suspense fallback={<ProductHeaderFallback />}>
-                {/* no menu here: its only link would be this same page */}
                 <ProductHeader showMenu={false} />
             </Suspense>
             <main id="conteudo" className={landingStyles["landing__main"]}>

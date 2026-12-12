@@ -1,13 +1,3 @@
-// Removes the background of product photos uploaded before the automatic cutout existed
-// (main image + gallery), stores the cutout next to the original and points the database to it.
-//
-//   node scripts/cutout-product-images.mjs              -> dry run: lists what would change
-//   node scripts/cutout-product-images.mjs --apply      -> processes and updates the database
-//   node scripts/cutout-product-images.mjs --apply --product=2   -> only one product
-//
-// The originals are kept in the bucket, so the change can be undone by restoring the old URLs
-// (printed in the log). Needs DATABASE_URL, NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-// and HF_TOKEN in .env / .env.local. Requires Node 22.18+ (imports a .ts file).
 import { config } from 'dotenv';
 import pg from 'pg';
 import { createClient } from '@supabase/supabase-js';
@@ -47,7 +37,7 @@ const jobs = [
 ];
 console.log(`${jobs.length} image(s) without cutout${apply ? '' : ' (dry run, add --apply to process)'}`);
 
-const done = new Map(); // same photo used twice (main + gallery) is processed once
+const done = new Map();
 let ok = 0, skipped = 0, failed = 0;
 
 for (const job of jobs) {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { UserCog } from "lucide-react";
-import { PanelEmptyState } from "@/_components/userPanelComponents/utils_panel/PanelEmptyState";
+import { PanelEmptyState } from "@/_components/panel/shared/PanelEmptyState/PanelEmptyState";
 
 export const metadata: Metadata = { title: "Editar usuário" };
 

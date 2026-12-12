@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   ALL_SUBCATEGORIES, ASSEMBLY_TYPES, AUDIO_TYPES, CATEGORIES, DOCUMENT_TYPES, INFO_ICONS, SUBCATEGORIES, tuple,
-} from '@/_lib/productConstants';
+} from './productConstants';
 import { isProductMediaUrl } from '@/lib/productMedia';
 
 const emptyToNull = (v: string | null | undefined) => (v ? v : null);
@@ -16,14 +16,12 @@ const subOk = (v: { category: string; subcategory?: string | null }) =>
   !v.subcategory || (SUBCATEGORIES[v.category] ?? []).some((s) => s.value === v.subcategory);
 const SUB_MSG = 'Esta subcategoria não pertence à categoria selecionada';
 
-/* ---------- Etapa 1 ---------- */
 const basicShape = z.object({
   name: z.string().trim().min(2, 'O nome do produto é obrigatório').max(160),
   model: z.string().trim().min(1, 'O modelo do produto é obrigatório').max(120),
   code: z.string().trim().min(2, 'O SKU / código é obrigatório').max(80),
   category: z.enum(tuple(CATEGORIES)),
   subcategory: z.enum(tuple(ALL_SUBCATEGORIES)).nullish().transform((v) => v ?? null),
-  // shown on the product home and on Informações (fallback when the information block has no text)
   description: reqText(4000, 'Descreva o produto (pelo menos 10 caracteres)', 10),
 });
 
@@ -32,9 +30,7 @@ export const createProductInput = basicShape
   .extend({ brandId: z.number().int().positive('Selecione uma marca') })
   .refine(subOk, { message: SUB_MSG, path: ['subcategory'] });
 
-/* ---------- Etapa 2 ---------- */
 export const mediaInput = z.object({
-  // hero of the product home and first photo of Informações
   imgUrl: z.string({ error: 'Envie a imagem principal do produto' }).trim().min(1, 'Envie a imagem principal do produto').refine((v) => isProductMediaUrl(v), 'Arquivo inválido'),
   gallery: z.array(mediaUrl).max(7, 'A galeria aceita até 7 imagens').default([]),
   model3dUrl: httpUrl('Digite uma URL válida para o modelo 3D').nullish().transform(emptyToNull),
@@ -55,8 +51,7 @@ export const mediaInput = z.object({
     .default([]),
 });
 
-/* ---------- Etapa 3 ---------- */
-/** "1.8 kg", "1,8", "500 g" -> kg (ou null se não for número) */
+/** "1.8 kg", "1,8", "500 g" -> kg (or null when not a number) */
 export function parseWeightKg(raw: string): number | null {
   const m = /^(\d+(?:[.,]\d+)?)\s*(kg|g)?$/i.exec(raw.trim());
   if (!m) return null;
@@ -89,7 +84,6 @@ export const technicalInput = z.object({
     .default([]),
 });
 
-/* ---------- Etapa 4 ---------- */
 export const manualsInput = z.object({
   manuals: z
     .array(
@@ -105,7 +99,6 @@ export const manualsInput = z.object({
     .default([]),
 });
 
-/* ---------- Etapa 5 ---------- */
 const infoCard = z.object({
   title: z.string().trim().min(1, 'O título do card é obrigatório').max(120),
   icon: z.enum(tuple(INFO_ICONS)).nullish().transform((v) => v ?? null),
@@ -113,7 +106,6 @@ const infoCard = z.object({
 });
 const guideStep = z.object({
   title: z.string().trim().min(1, 'O título do passo é obrigatório').max(160),
-  // the Montagem page shows each step's text and drawing
   description: reqText(2000, 'A descrição do passo é obrigatória'),
   imageUrl: z.string({ error: 'Envie a imagem do passo' }).trim().min(1, 'Envie a imagem do passo').refine((v) => isProductMediaUrl(v), 'Arquivo inválido'),
 });
@@ -134,7 +126,6 @@ export const guidesInput = z.object({
         type: z.enum(tuple(ASSEMBLY_TYPES)),
         description: optText(4000),
         imageUrl: optMediaUrl,
-        // a guide without steps has no Montagem page (404): at least one step
         steps: z.array(guideStep).min(1, 'Adicione pelo menos um passo ao guia').max(60),
       }),
     )
@@ -142,6 +133,5 @@ export const guidesInput = z.object({
     .default([]),
 });
 
-/* ---------- Outros ---------- */
 export const statusInput = z.object({ status: z.enum(['DRAFT', 'PUBLISHED']) });
 export const qrPatchInput = z.object({ isActive: z.boolean() });

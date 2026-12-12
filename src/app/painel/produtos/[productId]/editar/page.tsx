@@ -3,8 +3,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { brandAccess } from "@/lib/productAccess";
 import { getProductFull } from "@/lib/productQueries";
 import { prisma } from "@/lib/prisma";
-import { ProductWizard } from "@/_components/userPanelComponents/products/ProductWizard";
-import styles from '@/_styles/cssUserPanelPage/products/Products.module.css'
+import { ProductWizard } from "@/_components/panel/products/ProductWizard/ProductWizard";
+import styles from '@/_components/panel/products/shared/Products.module.css'
 
 export const instant = false;
 
@@ -33,7 +33,6 @@ export default async function EditProductPage({
 
   const access = await brandAccess(user, row.brandId);
   if (!access.canView) notFound();
-  // VIEWER só visualiza: nunca edita
   if (!access.canEdit) redirect("/painel/produtos");
 
   const product = await getProductFull(id, true);

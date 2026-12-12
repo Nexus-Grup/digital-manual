@@ -8,7 +8,7 @@ import { getProgress } from '@/lib/productQueries';
 
 type Ctx = { params: Promise<{ productId: string }> };
 
-// PUT: etapa 3 (uma ficha técnica por produto)
+// PUT: step 3 (one technical sheet per product)
 export async function PUT(req: Request, { params }: Ctx) {
   try {
     const productId = parseId((await params).productId);

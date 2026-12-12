@@ -4,14 +4,12 @@ import { HttpError, handleError, requireUser } from '@/lib/companyAccess';
 import { assertCanManageBrands, parseBody } from '@/lib/brandAccess';
 import { createBrandInput } from '@/lib/brandSchema';
 
-// POST /api/brands  -> cria uma marca em uma empresa da qual o usuário é OWNER
+// POST /api/brands  -> creates a brand in a company the user is OWNER of
 export async function POST(req: Request) {
   try {
     const user = await requireUser();
     const data = parseBody(createBrandInput, await req.json().catch(() => null));
 
-    // O companyId vem do navegador: confere no banco se o usuário é OWNER,
-    // MANAGER (ou ADMIN) dessa empresa
     await assertCanManageBrands(user.id, data.companyId);
 
     const company = await prisma.company.findFirst({

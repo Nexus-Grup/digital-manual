@@ -2,10 +2,6 @@ import 'server-only';
 import { ProductStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
-/**
- * true  = a pagina publica (QR) so mostra produtos PUBLISHED (botao "Publish Product")
- * false = mostra tambem rascunhos (util so para testar)
- */
 const ONLY_PUBLISHED = true;
 
 export const productVisibility = ONLY_PUBLISHED ? { status: ProductStatus.PUBLISHED } : {};
@@ -16,9 +12,9 @@ export function parseProductId(raw: string) {
 }
 
 /**
- * Tudo o que a pagina publica mostra de um produto, no mesmo formato em que o wizard salva.
- * Devolve null se nao existir ou nao estiver publicado.
- * Retorna so dados simples (sem Decimal/Date), seguros para passar a componentes 'use client'.
+ * Everything the public page shows about a product, in the same shape the wizard saves.
+ * Returns null if it does not exist or is not published.
+ * Returns only plain data (no Decimal/Date), safe to pass to 'use client' components.
  */
 export async function getPublicProduct(productId: string) {
   const id = parseProductId(productId);
@@ -105,12 +101,10 @@ export async function getPublicProduct(productId: string) {
     category: p.category,
     subcategory: p.subcategory,
     brand: p.brand,
-    // titulo + descricao + cards (os cards sao os InformationStep)
     information: info ? { title: info.title, description: info.description, cards: info.steps } : null,
     assemblies: p.assemblies,
     videos: p.videos,
     audios: p.audios,
-    // imagens da galeria (todas as galerias IMAGE) e modelo 3D
     gallery: p.galleries.filter((g) => g.mediaType === 'IMAGE').flatMap((g) => g.images.map((i) => i.imageUrl)),
     model3dUrl: p.galleries.find((g) => g.mediaType === 'MODEL_3D')?.mediaUrl ?? null,
     technical: sheet
@@ -119,8 +113,8 @@ export async function getPublicProduct(productId: string) {
           description: sheet.description,
           material: sheet.material,
           dimensions: sheet.dimensions,
-          weightKg: sheet.weight ? sheet.weight.toNumber() : null, // Decimal -> number
-          specs: sheet.specifications, // JSON salvo pelo wizard (d.specs)
+          weightKg: sheet.weight ? sheet.weight.toNumber() : null,
+          specs: sheet.specifications,
         }
       : null,
     manuals: p.manuals,

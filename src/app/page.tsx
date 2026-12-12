@@ -1,5 +1,5 @@
 "use client"
-import WaitScreen from '@/_components/global/WaitScreen';
+import WaitScreen from '@/_components/shared/WaitScreen/WaitScreen';
 import { useRouter } from 'next/navigation'
 
 export default function Wait() {

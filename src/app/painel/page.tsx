@@ -1,4 +1,4 @@
-import styles from '@/_styles/cssUserPanelPage/UserPanel.module.css'
+import styles from './page.module.css'
 
 
 export default function UserPanelPage() {

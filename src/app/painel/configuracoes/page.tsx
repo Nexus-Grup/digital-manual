@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Settings } from "lucide-react";
-import styles from "@/_styles/cssUserPanelPage/Settings.module.css";
-import { PanelEmptyState } from "@/_components/userPanelComponents/utils_panel/PanelEmptyState";
+import styles from "./page.module.css";
+import { PanelEmptyState } from "@/_components/panel/shared/PanelEmptyState/PanelEmptyState";
 
 export const metadata: Metadata = { title: "Configurações" };
 

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import LoginForm from '@/_components/authComponents/LoginForm';
-import styles from '@/_styles/cssAuthPage/LoginPage.module.css';
+import LoginForm from '@/_components/auth/LoginForm/LoginForm';
+import styles from './page.module.css';
 
 export const metadata: Metadata = { title: 'Entrar | Manual digital' };
 

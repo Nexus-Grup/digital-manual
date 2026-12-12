@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { HttpError, handleError, readBody, requireUser } from '@/lib/companyAccess';
 
-// Mesmas regras do cadastro de usuário (api/users)
 const profileInput = z.object({
   firstName: z.string().trim().min(1, 'O nome é obrigatório').max(80),
   lastName: z.string().trim().min(1, 'O sobrenome é obrigatório').max(80),
@@ -19,7 +18,7 @@ const profileInput = z.object({
 });
 
 // PATCH /api/profile  { firstName, lastName, userName, email }
-// O id vem da sessão, nunca do corpo: o usuário só edita a si mesmo.
+// The id comes from the session, never from the body: users can only edit themselves.
 export async function PATCH(req: Request) {
   try {
     const me = await requireUser();

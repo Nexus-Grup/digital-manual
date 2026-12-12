@@ -1,26 +1,16 @@
 import sharp from 'sharp';
 import { Client, handle_file } from '@gradio/client';
 
-/**
- * Product photo cutout: removes the background and crops the image to the product (WebP with alpha).
- *
- * 1. BiRefNet (MIT, by its author) on a free Hugging Face Space: segments the product in any photo,
- *    including real scenes (table, wall, hands). Same HF_TOKEN quota as the 3D generation.
- * 2. If the Space is unavailable: flood fill from the image border, only when the border is a plain
- *    backdrop (studio photo). A busy scene is then kept as it is instead of being cut badly.
- *
- * No path aliases and no "server-only" here, so scripts/cutout-product-images.mjs can import it too.
- */
 
 const SEGMENT_SPACE = process.env.BG_REMOVAL_SPACE ?? 'ZhengPeng7/BiRefNet_demo';
 const SEGMENT_TIMEOUT_MS = 60_000;
 
-const MAX_SIDE = 1600; // bigger than any slot on the public pages (hero 520px @2x)
-const LOCAL_TOLERANCE = 18; // max color step between neighboring backdrop pixels (JPEG noise, gradients)
-const GLOBAL_TOLERANCE = 64; // max distance from the backdrop color
-const UNIFORM_BORDER = 0.85; // share of the border that must match the backdrop color
-const PADDING = 0.04; // margin kept around the product, relative to its largest side
-const MIN_SHARE = 0.01; // below 1% product (or backdrop) the result is not trusted
+const MAX_SIDE = 1600;
+const LOCAL_TOLERANCE = 18;
+const GLOBAL_TOLERANCE = 64;
+const UNIFORM_BORDER = 0.85;
+const PADDING = 0.04;
+const MIN_SHARE = 0.01;
 
 type Rgb = [number, number, number];
 type Raw = { data: Buffer; width: number; height: number };
@@ -28,9 +18,7 @@ type Raw = { data: Buffer; width: number; height: number };
 export type CutoutMethod = 'ai' | 'backdrop' | 'transparent' | 'none';
 
 export type Cutout = {
-  /** WebP with transparency, cropped to the product */
   data: Buffer;
-  /** how the background was removed ('none': busy photo and segmentation unavailable) */
   method: CutoutMethod;
 };
 
@@ -57,7 +45,6 @@ const visibleShare = ({ data, width, height }: Raw) => {
   return visible / (width * height);
 };
 
-// ---------- 1. BiRefNet segmentation ----------
 
 type GradioFile = { url?: string | null };
 
@@ -70,7 +57,6 @@ async function segment(png: Buffer): Promise<Buffer> {
       resolution: '',
       weights_file: 'General',
     });
-    // returns [[original, cutout with alpha]]
     const pair = (result.data as GradioFile[][])[0];
     const url = pair?.[1]?.url;
     if (!url) throw new Error('segmentation returned no image');
@@ -90,7 +76,6 @@ async function segment(png: Buffer): Promise<Buffer> {
   }
 }
 
-// ---------- 2. Plain backdrop fallback ----------
 
 const dist2 = (d: Buffer, i: number, c: Rgb) => {
   const r = d[i] - c[0];
@@ -111,7 +96,7 @@ function backdropMask(d: Buffer, w: number, h: number, border: number[]): { mask
   const global2 = GLOBAL_TOLERANCE ** 2;
 
   const seeds = border.filter((p) => dist2(d, p * 4, color) < global2);
-  if (seeds.length / border.length < UNIFORM_BORDER) return null; // busy scene: do not guess
+  if (seeds.length / border.length < UNIFORM_BORDER) return null;
 
   const total = w * h;
   const mask = new Uint8Array(total);
@@ -165,7 +150,6 @@ function applyMask(d: Buffer, w: number, h: number, mask: Uint8Array, color: Rgb
       (x > 0 && mask[p - 1]) || (x < w - 1 && mask[p + 1]) || (p >= w && mask[p - w]) || (p + w < total && mask[p + w]);
     if (!onEdge) continue;
 
-    // outline pixel: blend of product and backdrop -> partial alpha, backdrop color removed
     const a = Math.min(1, Math.sqrt(dist2(d, i, color)) / GLOBAL_TOLERANCE);
     if (a <= 0.05) {
       d[i + 3] = 0;
@@ -178,7 +162,6 @@ function applyMask(d: Buffer, w: number, h: number, mask: Uint8Array, color: Rgb
   }
 }
 
-// ---------- crop + encode ----------
 
 /** Smallest box around the visible pixels, plus padding. Null when the image is fully transparent. */
 function productBox({ data, width: w, height: h }: Raw) {
@@ -216,7 +199,6 @@ async function removeBackground(png: Buffer): Promise<{ raw: Raw; method: Cutout
   const { data, width: w, height: h } = original;
   const border = borderIndexes(w, h);
 
-  // already a cutout (transparent PNG/WebP): keep its alpha
   if (border.filter((p) => data[p * 4 + 3] < 200).length / border.length > 0.5) {
     return { raw: original, method: 'transparent' };
   }
@@ -238,7 +220,6 @@ async function removeBackground(png: Buffer): Promise<{ raw: Raw; method: Cutout
 }
 
 export async function cutoutProductImage(input: Uint8Array): Promise<Cutout> {
-  // EXIF orientation + size cap; PNG keeps it lossless for the segmentation
   const png = await sharp(input)
     .rotate()
     .resize(MAX_SIDE, MAX_SIDE, { fit: 'inside', withoutEnlargement: true })

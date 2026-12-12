@@ -1,5 +1,5 @@
-import { CreateUserAdmin } from "../CreateUserAdmin";
-import styles from "@/_styles/cssUserPanelPage/UsersPage.module.css";
+import { CreateUserAdmin } from "@/_components/panel/platform/CreateUserAdmin/CreateUserAdmin";
+import styles from "@/_components/panel/platform/shared/Users.module.css";
 
 import type { Metadata } from "next";
 

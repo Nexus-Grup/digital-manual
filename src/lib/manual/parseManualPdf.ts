@@ -1,18 +1,3 @@
-/**
- * Converts a text-based PDF manual into the structured sections the manual page renders
- * (src/_data/getManual.ts). Free and local: only pdf.js (pdfjs-dist), no external services.
- *
- * Pipeline:
- *  1. extract text runs with position, size and font
- *  2. drop noise (decorative rules, running headers, figure callout numbers, superscripts)
- *  3. split two-page spreads into halves and detect text columns by vertical gutters
- *  4. rebuild lines per column and the reading order (sections that start mid-page included)
- *  5. classify lines (section, subheading, warning, numbered/bulleted item, table, paragraph)
- *  6. join lines into blocks
- *
- * Scanned PDFs (no text layer) are not handled: they need OCR (e.g. Tesseract.js) first.
- * Keep this file free of non-erasable TypeScript so it can also run with plain `node`.
- */
 import type { ManualBlock, ManualSection } from '../../_data/getManual';
 
 export type ParsedManual = {
@@ -27,9 +12,7 @@ type Item = { str: string; x: number; y: number; w: number; size: number };
 type Line = {
   text: string;
   x: number;
-  /** baseline of the first (top) row */
   y: number;
-  /** baseline of the last row (differs from y for merged multi-row headings) */
   yEnd: number;
   size: number;
   items: Item[];
@@ -41,7 +24,6 @@ type Line = {
   kind?: 'h2' | 'h3' | 'h4';
 };
 
-// ---------- small helpers ----------
 
 const DECOR = /^[\s/|_.\-–—=*~]+$/;
 const ONLY_NUMBERS = /^[\d\s]+$/;
@@ -57,7 +39,6 @@ const round = (n: number, step = 0.5) => Math.round(n / step) * step;
 function sentenceCase(text: string): string {
   const letters = text.replace(/[^A-Za-zÀ-ÿ]/g, '');
   if (!letters || letters !== letters.toUpperCase()) return text;
-  // codes with digits ("TRB0018/TRB0019", "M6") keep their spelling
   const lower = text
     .split(' ')
     .map((word) => (/\d/.test(word) ? word : word.toLowerCase()))
@@ -91,7 +72,6 @@ function slugify(text: string): string {
 
 function joinText(a: string, b: string): string {
   if (!a) return b;
-  // hyphenated word split across lines: "ferra-" + "menta"
   if (/[a-zà-ÿ]-$/.test(a) && STARTS_LOWER.test(b)) return a.slice(0, -1) + b;
   return `${a} ${b}`;
 }
@@ -118,7 +98,6 @@ function dominantSize(items: Item[]): number {
   return best.size;
 }
 
-// ---------- 1–2. extraction + noise ----------
 
 type PageText = { page: number; width: number; height: number; items: Item[] };
 
@@ -139,8 +118,8 @@ async function extractPages(data: Uint8Array): Promise<PageText[]> {
       const t = raw.transform as number[];
       const size = round(Math.hypot(t[2], t[3]), 0.1);
       const y = t[5];
-      if (size < 5.5) continue; // superscripts / footnote marks
-      if (y > height - 32) continue; // running header band
+      if (size < 5.5) continue;
+      if (y > height - 32) continue;
       items.push({ str, x: t[4], y, w: raw.width, size });
     }
     pages.push({ page: p, width, height, items });
@@ -163,7 +142,6 @@ function bodySize(pages: PageText[]): number {
   return best;
 }
 
-// ---------- 3. columns ----------
 
 /** Column start positions inside [x0, x1], found as runs of x with (almost) no body text. */
 function detectColumns(items: Item[], x0: number, x1: number, body: number): number[] {
@@ -171,13 +149,12 @@ function detectColumns(items: Item[], x0: number, x1: number, body: number): num
   const n = Math.ceil((x1 - x0) / BIN) + 1;
   const cover = new Array<number>(n).fill(0);
   for (const it of items) {
-    if (it.size > body * 1.4) continue; // headings may span columns
-    if (it.w > (x1 - x0) * 0.55) continue; // full-width boxes too
+    if (it.size > body * 1.4) continue;
+    if (it.w > (x1 - x0) * 0.55) continue;
     const from = Math.max(0, Math.floor((it.x - x0) / BIN));
     const to = Math.min(n - 1, Math.floor((it.x + it.w - x0) / BIN));
     for (let i = from; i <= to; i++) cover[i] += 1;
   }
-  // boxes and notes may span two columns, so a gutter is a deep valley in the coverage, not a zero
   const filled = cover.filter((c) => c > 0).sort((a, b) => a - b);
   const p90 = filled[Math.floor(filled.length * 0.9)] ?? 0;
   const threshold = Math.max(1, Math.round(p90 * 0.35));
@@ -196,14 +173,10 @@ function detectColumns(items: Item[], x0: number, x1: number, body: number): num
       gapRun = 0;
     }
   }
-  // a real column is at least ~70pt wide; narrower "columns" are figure labels or indents
   const wide = starts.filter((s, i) => i === 0 || s - starts[i - 1] >= 70);
-  // a text column is filled by its lines; a column of short values ("13 mm", "40 Nm") is part
-  // of a table and stays with the column on its left
   const columns = wide.filter((s, i) => {
     if (i === 0) return true;
     const end = wide[i + 1] ?? x1;
-    // width of whole rows (a row can come in several runs: "Nível (LpA)" ":" "70,5 dB(A)")
     const rows = new Map<number, { from: number; to: number; first: string }>();
     for (const it of items) {
       if (it.x < s - 2 || it.x >= end || it.size > body * 1.4) continue;
@@ -215,7 +188,6 @@ function detectColumns(items: Item[], x0: number, x1: number, body: number): num
         row.to = Math.max(row.to, it.x + it.w);
       } else rows.set(key, { from: it.x, to: it.x + it.w, first: it.str });
     }
-    // narrow columns of numbered entries are a legend ("4. Interruptor", "5. Alavanca"): keep them
     const all = [...rows.values()];
     const numbered = all.filter((r) => /^\s*(\d{1,2}[.)]|[•●▪◦])/.test(r.first)).length;
     if (all.length > 0 && numbered / all.length >= 0.5) return true;
@@ -226,7 +198,6 @@ function detectColumns(items: Item[], x0: number, x1: number, body: number): num
   return columns.length > 0 ? columns : [x0];
 }
 
-// ---------- 4. lines + reading order ----------
 
 function buildLines(pages: PageText[], body: number): Line[] {
   const all: Line[] = [];
@@ -244,8 +215,6 @@ function buildLines(pages: PageText[], body: number): Line[] {
       const items = pg.items.filter((it) => it.x >= x0 - 2 && it.x < x1);
       if (items.length === 0) return;
 
-      // Horizontal strips between section headings: each strip can have its own column layout
-      // (e.g. a full-width specifications table above a two-column "Symbols / Noise" area).
       const cuts: number[] = [];
       const headYs = items.filter((it) => it.size >= body * 2.4).map((it) => it.y).sort((a, b) => b - a);
       for (const y of headYs) if (cuts.length === 0 || cuts[cuts.length - 1] - y > 40) cuts.push(y);
@@ -264,12 +233,10 @@ function buildLines(pages: PageText[], body: number): Line[] {
         return Math.round(c);
       };
 
-      // rows: same column, same baseline
       const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
       const rows: { col: number; y: number; size: number; items: Item[] }[] = [];
       for (const it of sorted) {
         const col = colXOf(it);
-        // same column, same baseline and similar size (a big heading never merges with body text)
         const row = rows.find(
           (r) =>
             r.col === col &&
@@ -305,7 +272,6 @@ function buildLines(pages: PageText[], body: number): Line[] {
       for (const l of lines) {
         if (l.size >= body * 2.4) l.kind = 'h2';
         else if (l.size >= body * 1.6) l.kind = 'h3';
-        // short ALL CAPS label slightly larger than the body ("CARTUCHO DA BATERIA E CARREGADOR")
         else if (l.size >= body * 1.1 && l.text.length <= 60 && isAllCaps(l.text) && !CALLOUT.test(l.text))
           l.kind = 'h4';
         else if (
@@ -321,7 +287,6 @@ function buildLines(pages: PageText[], body: number): Line[] {
           l.kind = 'h4';
       }
 
-      // merge multi-row headings ("DESCRIÇÃO" + "FUNCIONAL")
       lines.sort((a, b) => a.col - b.col || b.y - a.y);
       const merged: Line[] = [];
       for (const l of lines) {
@@ -341,7 +306,6 @@ function buildLines(pages: PageText[], body: number): Line[] {
         merged.push(l);
       }
 
-      // bands: a section heading splits its own column and the columns to its right
       const heads = merged.filter((l) => l.kind === 'h2');
       for (const l of merged) {
         l.band = heads.filter((h) => h.col <= l.col + 15 && h.y >= l.y - 0.5).length;
@@ -353,7 +317,6 @@ function buildLines(pages: PageText[], body: number): Line[] {
   return all;
 }
 
-// ---------- 5–6. blocks ----------
 
 type Row = { label: string; value: string };
 
@@ -449,11 +412,9 @@ function buildSections(lines: Line[], body: number): ManualSection[] {
     const sameRun = prev.page === l.page && prev.half === l.half && prev.band === l.band && prev.col === l.col;
     if (sameRun) {
       const gap = prev.yEnd - l.y;
-      // a box title ("ADVERTÊNCIA") sits a bit above its text: its first line always belongs to it
       if (open.kind === 'callout' && !open.text) return gap <= prev.size * 4;
       return gap <= Math.max(prev.size, l.size) * 1.75 && Math.abs(prev.size - l.size) <= body * 0.25;
     }
-    // text flowing into the next column/page
     return !SENTENCE_END.test(open.text) && STARTS_LOWER.test(l.text);
   };
 
@@ -462,7 +423,7 @@ function buildSections(lines: Line[], body: number): ManualSection[] {
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i];
     const text = l.text;
-    if (!text || ONLY_NUMBERS.test(text)) continue; // figure callout numbers
+    if (!text || ONLY_NUMBERS.test(text)) continue;
 
     const table = tables.get(i);
     if (table) {
@@ -511,7 +472,6 @@ function buildSections(lines: Line[], body: number): ManualSection[] {
     const bullet = BULLET.exec(text);
     if (numbered || bullet) {
       const type = numbered ? 'steps' : 'list';
-      // a callout box can hold its own items; otherwise items form a list
       if (open?.kind === 'callout' && continues(l)) {
         open.text = joinText(open.text, text);
         prev = l;
@@ -537,7 +497,6 @@ function buildSections(lines: Line[], body: number): ManualSection[] {
     if (open && continues(l)) {
       open.text = joinText(open.text, text);
     } else {
-      // a paragraph after a list closes the list
       if (open?.kind !== 'item' || !continues(l)) flushList(l.page);
       open = { kind: 'paragraph', text };
     }
@@ -545,7 +504,6 @@ function buildSections(lines: Line[], body: number): ManualSection[] {
   }
   flushList(prev?.page ?? 1);
 
-  // ids + sections that only hold a figure
   const used = new Map<string, number>();
   for (const s of sections) {
     const base = slugify(s.title);
@@ -562,7 +520,6 @@ function buildSections(lines: Line[], body: number): ManualSection[] {
   return sections;
 }
 
-// ---------- cover ----------
 
 function readCover(page: PageText | undefined, body: number): { title: string; productName: string } {
   if (!page) return { title: 'Manual', productName: '' };
@@ -578,13 +535,11 @@ function readCover(page: PageText | undefined, body: number): { title: string; p
   return { title, productName: product };
 }
 
-// ---------- entry point ----------
 
 export async function parseManualPdf(data: Uint8Array): Promise<ParsedManual> {
   const pages = await extractPages(data);
   const body = bodySize(pages);
 
-  // a sparse first page is a cover: use it for the title, not as content
   const hasCover = (pages[0]?.items.length ?? 0) < 15;
   const cover = readCover(hasCover ? pages[0] : undefined, body);
   const contentPages = hasCover ? pages.slice(1) : pages;

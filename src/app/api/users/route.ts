@@ -35,7 +35,6 @@ export async function POST(req: Request) {
     companyId?: number;
   };
 
-  // Autorização no servidor
   if (isCompanyFlow) {
     const membership = await prisma.userCompany.findUnique({
       where: { userId_companyId: { userId: me.id, companyId: d.companyId! } },
@@ -58,7 +57,6 @@ export async function POST(req: Request) {
         passwordHash: await bcrypt.hash(d.password, 12),
         systemRole: isCompanyFlow ? "USER" : d.role!,
         mustChangePassword: true,
-        // Admin: sem empresa. Owner: vincula na UserCompany.
         ...(isCompanyFlow && {
           userCompanies: {
             create: { companyId: d.companyId!, companyRole: d.companyRole! },

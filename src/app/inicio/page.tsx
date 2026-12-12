@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import LandingPageView from "@/_components/landingPage/LandingPageView";
+import LandingPageView from "@/_components/landing/LandingPageView/LandingPageView";
 import { getProducts } from "@/_data/products";
 
-// Landing page (pt-BR). Other languages: automatic translation from the header language menu.
 export const metadata: Metadata = {
     title: "Manual digital | O manual do futuro: interativo, acessível e sustentável",
     description:
@@ -10,7 +9,12 @@ export const metadata: Metadata = {
 };
 
 export default async function LandingPage() {
-    // catalog section: published products (cached for a few minutes, same as /products)
-    const catalog = await getProducts();
-    return <LandingPageView products={catalog.products} />;
+    const products = await getProducts().then(
+        (catalog) => catalog.products,
+        (error) => {
+            console.error("Landing catalog unavailable:", error);
+            return [];
+        },
+    );
+    return <LandingPageView products={products} />;
 }

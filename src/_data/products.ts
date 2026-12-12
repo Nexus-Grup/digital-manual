@@ -1,19 +1,10 @@
-// Product catalog for the public search page (/produtos) and the landing catalog section. Server-only.
 import { cacheLife } from "next/cache";
 import type { ProductCategory } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { normalizeText } from "@/lib/text";
 import { productVisibility } from "@/_data/publicProduct";
-import {
-    isShowcaseCategory,
-    isShowcaseSubcategory,
-    subcategoriesOf,
-    type MainCategory,
-    type ShowcaseCategory,
-    type ShowcaseSubcategory,
-} from "@/_data/showcase";
+import type { ShowcaseCategory, ShowcaseSubcategory } from "@/_data/showcase";
 
-// categories, types and the search URL helpers live in showcase.ts (client-safe); re-exported here
 export * from "@/_data/showcase";
 
 export type ProductSummary = {
@@ -27,29 +18,6 @@ export type ProductSummary = {
     imgUrl: string | null;
 };
 
-type DemoRow = Omit<ProductSummary, "imgUrl">;
-
-// Demo catalog shown while the database has no products: one product per subcategory.
-// Ids 8 and 9 already have videos/audio on their product pages (see app/api/products/[productId]);
-// brands are fictitious.
-const DEMO_PRODUCTS: ProductSummary[] = (
-    [
-        { id: "1", name: "Geladeira Frost Free 450 L", model: "FF450", code: "MD-GEL-450", brand: "Nexus Home", category: "appliances", subcategory: "refrigerator" },
-        { id: "2", name: "Lavadora 12 kg", model: "LV12", code: "MD-LAV-12", brand: "Nexus Home", category: "appliances", subcategory: "washer" },
-        { id: "10", name: "Micro-ondas 30 L", model: "MO30", code: "MD-MIC-30", brand: "Nexus Home", category: "appliances", subcategory: "microwave" },
-        { id: "3", name: "Guarda-roupa 6 portas", model: "GR6P", code: "MD-GRP-6", brand: "Casa Viva", category: "furniture", subcategory: "wardrobe" },
-        { id: "4", name: "Rack para TV R-120", model: "R-120", code: "MD-RCK-120", brand: "Casa Viva", category: "furniture", subcategory: "tvStand" },
-        { id: "11", name: "Escrivaninha com gavetas", model: "ES-90", code: "MD-ESC-90", brand: "Casa Viva", category: "furniture", subcategory: "desk" },
-        { id: "8", name: "Parafusadeira GSR 120-LI", model: "GSR 120-LI", code: "MD-PAR-120", brand: "Obra Forte", category: "tools", subcategory: "screwdriver" },
-        { id: "12", name: "Furadeira de impacto 650 W", model: "FI-650", code: "MD-FUR-650", brand: "Obra Forte", category: "tools", subcategory: "drill" },
-        { id: "9", name: "Lixadeira orbital", model: "LX-250", code: "MD-LIX-250", brand: "Obra Forte", category: "tools", subcategory: "sander" },
-        { id: "5", name: "Smart TV 55 polegadas", model: "TV55-4K", code: "MD-TV-55", brand: "Pulso Tech", category: "electronics", subcategory: "tv" },
-        { id: "6", name: "Caixa de som Bluetooth", model: "BX-200", code: "MD-CXS-200", brand: "Pulso Tech", category: "electronics", subcategory: "speaker" },
-        { id: "7", name: "Fone de ouvido Bluetooth", model: "FN-300", code: "MD-FON-300", brand: "Pulso Tech", category: "electronics", subcategory: "headphones" },
-    ] satisfies DemoRow[]
-).map((row) => ({ ...row, imgUrl: null }));
-
-// Database category -> showcase category (automotive, software and other fall into "other").
 const CATEGORY_FROM_DB: Partial<Record<ProductCategory, ShowcaseCategory>> = {
     ELECTRONICS: "electronics",
     FURNITURE: "furniture",
@@ -78,71 +46,59 @@ function isRenderableImage(url: string | null | undefined): url is string {
 
 export type ProductCatalog = {
     products: ProductSummary[];
-    /** true while the database is empty and the demo catalog is shown */
-    isDemo: boolean;
 };
 
+/** Published products from the database only. Throws when the database is unreachable (the error is not cached). */
 export async function getProducts(): Promise<ProductCatalog> {
     "use cache";
     cacheLife("minutes");
 
-    try {
-        const rows = await prisma.product.findMany({
-            // same rule as the product page (getPublicProduct): drafts are not listed, so every card opens
-            where: productVisibility,
-            orderBy: { name: "asc" },
-            select: {
-                id: true,
-                name: true,
-                model: true,
-                code: true,
-                imgUrl: true,
-                category: true,
-                brand: { select: { name: true } },
-                // product photo: active image galleries, each with its first image (lowest displayOrder)
-                galleries: {
-                    where: { isActive: true, mediaType: "IMAGE" },
-                    orderBy: { id: "asc" },
-                    take: 3,
-                    select: {
-                        mediaUrl: true,
-                        images: { orderBy: { displayOrder: "asc" }, take: 0, select: { imageUrl: true } },
-                    },
+    const rows = await prisma.product.findMany({
+        where: productVisibility,
+        orderBy: { name: "asc" },
+        select: {
+            id: true,
+            name: true,
+            model: true,
+            code: true,
+            imgUrl: true,
+            category: true,
+            brand: { select: { name: true } },
+            galleries: {
+                where: { isActive: true, mediaType: "IMAGE" },
+                orderBy: { id: "asc" },
+                take: 3,
+                select: {
+                    mediaUrl: true,
+                    images: { orderBy: { displayOrder: "asc" }, take: 1, select: { imageUrl: true } },
                 },
             },
-        });
-        if (!rows.length) return { products: DEMO_PRODUCTS, isDemo: true };
+        },
+    });
 
-        const products = rows.map((row): ProductSummary => {
-            // first gallery image, then the gallery cover (mediaUrl), then Product.imgUrl; none = category icon
-            const candidates = [
-                ...row.galleries.flatMap((gallery) => [gallery.images[0]?.imageUrl, gallery.mediaUrl]),
-                row.imgUrl,
-            ];
-            return {
-                id: String(row.id),
-                name: row.name,
-                model: row.model,
-                code: row.code,
-                brand: row.brand.name,
-                category: CATEGORY_FROM_DB[row.category] ?? "other",
-                // the Product table has no subcategory column yet
-                subcategory: null,
-                imgUrl: candidates.find(isRenderableImage) ?? null,
-            };
-        });
-        return { products, isDemo: false };
-    } catch (error) {
-        console.error("getProducts failed, showing the demo catalog:", error);
-        return { products: DEMO_PRODUCTS, isDemo: true };
-    }
+    const products = rows.map((row): ProductSummary => {
+        const candidates = [
+            ...row.galleries.flatMap((gallery) => [gallery.images[0]?.imageUrl, gallery.mediaUrl]),
+            row.imgUrl,
+        ];
+        return {
+            id: String(row.id),
+            name: row.name,
+            model: row.model,
+            code: row.code,
+            brand: row.brand.name,
+            category: CATEGORY_FROM_DB[row.category] ?? "other",
+            subcategory: null,
+            imgUrl: candidates.find(isRenderableImage) ?? null,
+        };
+    });
+    return { products };
 }
 
 type Filter = {
     query: string;
     category: ShowcaseCategory | null;
     subcategory: ShowcaseSubcategory | null;
-    /** localized names, so "ferramentas" or "furadeira" also find the products */
     categoryLabels: Record<ShowcaseCategory, string>;
     subcategoryLabels: Record<ShowcaseSubcategory, string>;
 };

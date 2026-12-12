@@ -1,6 +1,6 @@
 import { SUPPORT_BASE } from "./constants";
 
-// Notificação para o dono do chamado (usa o model Notification que você já tem).
+// Notification for the ticket owner (uses the Notification model).
 export const ticketNotification = (userId: number, ticketId: number, title: string, message: string) => ({
   userId,
   type: "INFO" as const,

@@ -5,10 +5,10 @@ import { isProductMediaUrl } from '@/lib/productMedia';
 type U = { id: number; systemRole: string };
 
 /**
- * Regras de produto:
- *  - ADMIN: tudo.
- *  - OWNER / MANAGER da empresa: vê e edita todas as marcas dela.
- *  - MEMBER da empresa: precisa estar vinculado à marca. EDITOR cria/edita, VIEWER só visualiza.
+ * Product rules:
+ *  - ADMIN: everything.
+ *  - Company OWNER / MANAGER: sees and edits all of its brands.
+ *  - Company MEMBER: must be linked to the brand. EDITOR creates/edits, VIEWER only views.
  */
 export async function brandAccess(user: U, brandId: number) {
   const none = { canView: false, canEdit: false };
@@ -28,7 +28,7 @@ export async function brandAccess(user: U, brandId: number) {
   return { canView: !!role, canEdit: role === 'EDITOR' };
 }
 
-/** Para criar produto: precisa poder editar a marca escolhida. */
+/** To create a product: the user must be able to edit the chosen brand. */
 export async function requireBrandEditor(brandId: number) {
   const user = await requireUser();
   const a = await brandAccess(user, brandId);
@@ -37,7 +37,7 @@ export async function requireBrandEditor(brandId: number) {
   return user;
 }
 
-/** Para rotas de um produto existente. */
+/** For routes of an existing product. */
 export async function requireProductAccess(productId: number, mode: 'view' | 'edit') {
   const user = await requireUser();
   const product = await prisma.product.findUnique({
@@ -47,12 +47,12 @@ export async function requireProductAccess(productId: number, mode: 'view' | 'ed
   if (!product) throw new HttpError(404, 'Produto não encontrado');
 
   const a = await brandAccess(user, product.brandId);
-  if (!a.canView) throw new HttpError(404, 'Produto não encontrado'); // não revela que existe
+  if (!a.canView) throw new HttpError(404, 'Produto não encontrado');
   if (mode === 'edit' && !a.canEdit) throw new HttpError(403, 'Você não tem permissão para editar este produto');
   return { user, product, canEdit: a.canEdit };
 }
 
-/** Cada arquivo precisa ser deste produto (não vale reaproveitar URL de outro). */
+/** Every file must belong to this product (another product's URL cannot be reused). */
 export function assertOwnMedia(productId: number, urls: (string | null | undefined)[]) {
   for (const u of urls) {
     if (u && !isProductMediaUrl(u, productId)) throw new HttpError(400, 'Arquivo inválido');

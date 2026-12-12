@@ -8,8 +8,8 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin';
 
 type Ctx = { params: Promise<{ productId: string }> };
 
-// POST { kind, fileName, size }  ->  URL assinada para o NAVEGADOR enviar o arquivo direto ao Supabase.
-// O arquivo não passa pela Vercel, então o limite de 4,5 MB não vale.
+// POST { kind, fileName, size }  ->  signed URL for the BROWSER to upload the file straight to Supabase.
+// The file does not go through Vercel, so the 4.5 MB limit does not apply.
 export async function POST(req: Request, { params }: Ctx) {
   try {
     const productId = parseId((await params).productId);

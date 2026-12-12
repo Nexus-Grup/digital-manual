@@ -5,7 +5,6 @@ import type {
   TicketStatus,
 } from "@prisma/client";
 
-// Mude aqui se o painel do usuário ficar sob outro prefixo (ex.: "/panel/suporte").
 export const SUPPORT_BASE = "/painel/suporte";
 export const SUPPORT_TEAM_LABEL = "Equipe de suporte";
 
@@ -55,7 +54,6 @@ export const ABOUT_OPTIONS = toOptions(ABOUT_LABEL);
 export const PRIORITY_OPTIONS = toOptions(PRIORITY_LABEL);
 export const CATEGORY_OPTIONS = toOptions(CATEGORY_LABEL);
 
-// Filtros da lista (chips). "Em andamento" inclui os que aguardam resposta do usuário.
 export const FILTERS: { key: string; label: string; statuses: readonly TicketStatus[] | null }[] = [
   { key: "all", label: "Todos", statuses: null },
   { key: "open", label: "Aberto", statuses: ["OPEN"] },
@@ -63,8 +61,6 @@ export const FILTERS: { key: string; label: string; statuses: readonly TicketSta
   { key: "resolved", label: "Resolvido", statuses: ["RESOLVED", "CLOSED"] },
 ];
 
-// ----- Admin e anexos -----
-// Mesma rota do usuário: a page decide a tela pelo systemRole.
 export const ADMIN_SUPPORT_BASE = SUPPORT_BASE;
 export const ADMIN_PAGE_SIZE = 20;
 
@@ -88,7 +84,6 @@ export const ADMIN_VIEWS = [
 ] as const;
 export type AdminView = (typeof ADMIN_VIEWS)[number]["key"];
 
-// Crie este bucket no Supabase Storage (público, como o de logos).
 export const SUPPORT_BUCKET = "support-attachments";
 export const MAX_ATTACHMENTS = 5;
 export const MAX_ATTACHMENT_SIZE = 10 * 1024 * 1024;

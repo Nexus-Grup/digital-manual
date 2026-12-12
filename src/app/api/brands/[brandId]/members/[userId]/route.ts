@@ -25,9 +25,9 @@ export async function PATCH(req: Request, { params }: Ctx) {
 }
 
 // DELETE /api/brands/[brandId]/members/[userId]
-// - Qualquer membro pode SAIR da própria marca (userId = ele mesmo).
-// - Remover OUTRA pessoa continua exigindo gerente da marca.
-// Só remove o acesso à marca: o usuário continua na empresa.
+// - Any member can LEAVE the brand themselves (userId = own id).
+// - Removing SOMEONE ELSE still requires a brand manager.
+// Only removes access to the brand: the user stays in the company.
 export async function DELETE(_req: Request, { params }: Ctx) {
   try {
     const p = await params;

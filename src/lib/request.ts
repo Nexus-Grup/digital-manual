@@ -1,4 +1,4 @@
-/** Faz a chamada e devolve a mensagem de erro, ou null se deu certo. */
+/** Makes the request and returns the error message, or null on success. */
 export async function request(url: string, method: string, body?: unknown): Promise<string | null> {
   try {
     const res = await fetch(url, {
