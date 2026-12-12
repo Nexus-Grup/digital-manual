@@ -40,6 +40,7 @@ export const metadata: Metadata = {
     "Manuais digitais interativos, acessíveis e sustentáveis: montagem em 3D, Libras, leitura em voz alta e acesso pelo QR Code da embalagem.",
   applicationName: "Manual digital",
   openGraph: { type: "website", siteName: "Manual digital", locale: "pt_BR" },
+  twitter: { card: "summary_large_image" },
   alternates: { types: { "text/plain": "/llms.txt" } },
 };
 

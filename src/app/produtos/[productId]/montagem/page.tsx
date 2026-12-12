@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { productPageMetadata } from "@/_components/product/lib/productPageMetadata";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import styles from "@/_components/product/shared/ProductView.module.css";
@@ -10,9 +10,7 @@ interface PageProps {
   params: Promise<{ productId: string }>;
 }
 export const instant = false;
-export const metadata: Metadata = {
-  title: "Montagem",
-};
+export const generateMetadata = productPageMetadata("Montagem", "/montagem");
 
 export default function MountingPage({ params }: PageProps) {
   return (
